@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Calculator LANGUAGES CXX)
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" OPEN_CALCULATOR_VERSION LIMIT_COUNT 1)
+project(OpenCalculator VERSION ${OPEN_CALCULATOR_VERSION} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,38 +44,48 @@ add_library(CalculatorUi STATIC
 
 target_link_libraries(CalculatorUi PUBLIC CalculatorCore Qt6::Widgets)
 
-add_executable(Calculator
+add_executable(OpenCalculator
     src/main.cpp
+    packaging/linux/icons/branding.qrc
 )
+set_target_properties(OpenCalculator PROPERTIES AUTORCC ON)
 
 if(WIN32)
-    target_sources(Calculator PRIVATE packaging/windows/calculator.rc)
-    target_include_directories(Calculator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows)
+    target_sources(OpenCalculator PRIVATE packaging/windows/calculator.rc)
+    target_include_directories(OpenCalculator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows)
 endif()
 
-target_link_libraries(Calculator PRIVATE CalculatorUi)
+target_link_libraries(OpenCalculator PRIVATE CalculatorUi)
 
-set_target_properties(Calculator PROPERTIES
+set_target_properties(OpenCalculator PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
+if(UNIX AND NOT APPLE)
+    set_target_properties(OpenCalculator PROPERTIES OUTPUT_NAME open-calculator)
+endif()
+
 if(CALCULATOR_SYSTEM_INTEGRATION)
-    set_target_properties(Calculator PROPERTIES OUTPUT_NAME franek-calculator)
-    install(FILES packaging/linux/io.github.Franek2009.Calculator.desktop
+    install(FILES packaging/linux/io.github.Franek2009.OpenCalculator.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-    install(FILES packaging/linux/io.github.Franek2009.Calculator.svg
+    install(FILES packaging/linux/icons/io.github.Franek2009.OpenCalculator.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 endif()
 
-install(TARGETS Calculator
+install(TARGETS OpenCalculator
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
 if(CALCULATOR_SYSTEM_INTEGRATION)
-    install(FILES LICENSE README.md
+    install(FILES LICENSE README.md third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt
         DESTINATION ${CMAKE_INSTALL_DOCDIR})
+    install(FILES docs/SHORTCUTS.md docs/ROADMAP.md docs/logo.png DESTINATION ${CMAKE_INSTALL_DOCDIR}/docs)
+    install(FILES third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt DESTINATION ${CMAKE_INSTALL_DOCDIR}/third_party/solar)
 else()
     install(FILES LICENSE README.md DESTINATION .)
+    install(FILES docs/SHORTCUTS.md docs/ROADMAP.md docs/logo.png DESTINATION docs)
+    install(FILES third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt DESTINATION third_party/solar)
+    install(FILES third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt DESTINATION licenses/SolarIcons)
 endif()
 
 if(CALCULATOR_DEPLOY_QT)
@@ -85,14 +96,14 @@ if(CALCULATOR_DEPLOY_QT)
     endif()
 
     if(UNIX AND NOT APPLE)
-        set_target_properties(Calculator PROPERTIES
+        set_target_properties(OpenCalculator PROPERTIES
             INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}"
         )
     endif()
 
-    qt_finalize_target(Calculator)
+    qt_finalize_target(OpenCalculator)
     qt_generate_deploy_app_script(
-        TARGET Calculator
+        TARGET OpenCalculator
         OUTPUT_SCRIPT calculator_deploy_script
         NO_TRANSLATIONS
     )
@@ -107,6 +118,7 @@ if(BUILD_TESTING)
                 -DSTAGE_DIR=${CMAKE_BINARY_DIR}/integration-stage
                 -DBINDIR=${CMAKE_INSTALL_BINDIR}
                 -DDATADIR=${CMAKE_INSTALL_DATADIR}
+                -DDOCDIR=${CMAKE_INSTALL_DOCDIR}
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/InstallTest.cmake)
     endif()
     find_package(Qt6 REQUIRED COMPONENTS Test)
@@ -131,6 +143,7 @@ if(BUILD_TESTING)
 
     add_executable(CalculatorUiTests
         tests/CalculatorWindowTests.cpp
+        packaging/linux/icons/branding.qrc
     )
 
     target_link_libraries(CalculatorUiTests
@@ -139,7 +152,7 @@ if(BUILD_TESTING)
             Qt6::Test
     )
 
-    set_target_properties(CalculatorUiTests PROPERTIES AUTOMOC ON)
+    set_target_properties(CalculatorUiTests PROPERTIES AUTOMOC ON AUTORCC ON)
 
     add_test(NAME CalculatorUiTests COMMAND CalculatorUiTests)
     set_tests_properties(CalculatorUiTests PROPERTIES

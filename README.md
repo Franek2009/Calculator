@@ -1,173 +1,85 @@
-# Calculator
+# Open Calculator
 
-A compact desktop scientific calculator built with C++20 and Qt 6. It combines a keyboard-friendly interface with a parser-based calculation core, scientific functions, reusable results, and an in-memory calculation history.
+![Open Calculator logo](docs/logo.png)
+
+Open Calculator is an open-source scientific desktop calculator for Linux and
+Windows. Built with C++20 and Qt 6 Widgets, it offers a keyboard-friendly
+interface and a small, testable expression engine. The project welcomes bug
+reports, documentation improvements, tests, and code contributions.
 
 ## Features
 
-- Basic arithmetic: addition, subtraction, multiplication, and division
-- Exponentiation, parentheses, and unary negation
-- Postfix factorial (`!`) and mathematical percentage (`x% = x / 100`)
-- Scientific functions: `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `abs`, `ln`, and `log10`
-- Arbitrary-base logarithms with `log(base, value)`
-- Radian and degree modes for trigonometric functions, including inverse-trigonometric results
-- Mathematical constants `pi` and `e`
-- `Ans` for reusing the last successful result
-- Session calculation history with expression, result, and angle mode
-- Source-positioned lexical, syntax, and evaluation diagnostics
-- Basic and Functions modes with a shared keypad and categorized scientific controls
-- Full expression entry from the physical keyboard
+- Arithmetic, exponentiation, parentheses, unary negation, factorial and percentage.
+- `sqrt`, trigonometric and inverse-trigonometric functions, `abs`, `ln`,
+  `log10`, arbitrary-base `log`, and constants `pi` and `e`.
+- Radian and degree modes, previous-result reuse with `Ans`, and session history.
+- Basic and Functions views, keyboard entry, and position-aware error messages.
 
-## Screenshot
+History and `Ans` last only for the current session. Multiplication is explicit:
+write `2*pi`, not `2pi`. Percentage means division by 100: `200+10%` is `200.1`.
 
-![Calculator application](docs/calculator.png)
+## Build and test
 
-## Architecture
-
-Expressions are processed through a small, testable pipeline:
-
-```text
-Lexer -> Parser -> AST -> Evaluator
-```
-
-The parser and evaluator live in the Qt-independent `CalculatorCore` library. The Qt Widgets interface is built separately in `CalculatorUi` and provides session state such as `Ans`, angle mode, and calculation history.
-
-## Requirements
-
-- CMake 3.21 or newer
-- A C++20-compatible compiler
-- Qt 6 with the Widgets and Test components
-- Catch2 3
-
-All dependencies must be discoverable by CMake. If Qt or Catch2 is installed in a non-standard prefix, provide the appropriate CMake search path when configuring.
-
-## Building
-
-From a clean checkout:
+Requirements: CMake 3.21+, a C++20 compiler, Qt 6 Widgets, and, for tests,
+Qt 6 Test and Catch2 3. Dependencies must be discoverable by CMake.
 
 ```sh
 cmake -S . -B build
-cmake --build build
-```
-
-## Running
-
-For a single-config build, run:
-
-```sh
-./build/Calculator
-```
-
-Multi-config generators may place the executable in a configuration subdirectory such as `build/Debug` or `build/Release`.
-
-## Releases
-
-Ready-to-run builds are available from the
-[latest GitHub Release](https://github.com/Franek2009/Calculator/releases/latest).
-
-### Windows x86-64
-
-The target platforms are Windows 10 x86-64 (1809 or newer) and Windows 11
-x86-64, following [Qt 6.8 platform support](https://doc.qt.io/qt-6.8/windows.html).
-CI tests Windows Server 2022; Windows 10 and 11 desktop testing remains manual.
-
-The Windows x86-64 installer is built alongside the portable `.zip`. Run the
-installer to install for the current user and add a Start menu shortcut; no
-administrator rights are required for the default location. Install a newer
-version over the existing installation to update it. Use Windows Settings →
-Apps → Installed apps → Calculator → Uninstall to remove installed files and
-the shortcut. The installer does not automatically prevent installing an older
-version over a newer one; check the version before installing. User-created
-files in the installation directory are not intentionally deleted.
-
-For portable use, extract the `.zip` and run `bin/Calculator.exe`. The installer
-and executable are not code-signed, so Windows may display a SmartScreen warning.
-
-### Linux x86-64
-
-Download the Linux x86-64 Ubuntu 24.04 `.tar.gz` archive, extract it, and run
-`bin/Calculator`. This build targets Ubuntu 24.04 and compatible x86-64
-systems; compatibility with every Linux distribution is not guaranteed.
-
-The archive includes the required Qt runtime libraries and plugins, but it does
-not bundle glibc, graphics drivers, or the complete Linux display stack. It also
-does not provide desktop or package-manager integration.
-
-`Calculator-Qt-sources-6.8.3.tar.gz` contains the corresponding Qt source code
-provided for license compliance. It is not required to run Calculator.
-
-## Tests
-
-After building, run the complete Core and Qt UI test suite through CTest:
-
-```sh
+cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-The Qt UI tests are configured to use Qt's offscreen platform plugin.
+Run `build/open-calculator` on Linux or `build/Release/OpenCalculator.exe`
+with a multi-configuration Windows generator. Test UI uses Qt offscreen.
 
-## Keyboard shortcuts
+## Installation and releases
 
-| Shortcut | Action |
-| --- | --- |
-| Enter | Calculate the current expression |
-| Escape | Clear the current expression |
-| Ctrl+H | Show or hide calculation history |
-| Ctrl+L | Clear the current expression |
-| Ctrl+Shift+H | Clear calculation history |
+The v1.1.0 packaging is being prepared; do not assume an installer or package
+is published until the release exists. Historical [Calculator v1.0.0](https://github.com/Franek2009/Calculator/releases/tag/v1.0.0)
+remains available under its original name and layout.
 
-Standard text-editing shortcuts supported by `QLineEdit` continue to work in the expression field.
+### Linux
 
-## Current limitations
+A system build uses `-DCALCULATOR_SYSTEM_INTEGRATION=ON` and system Qt; it
+installs `open-calculator`, an application-menu entry and icon. For a managed
+installation/removal on Arch, use the generated release PKGBUILD and source
+archive; until release, `packaging/arch/PKGBUILD` accepts a locally created
+archive and verified checksum. See [release preparation](docs/ROADMAP.md).
+A portable Linux archive uses `bin/open-calculator` and includes Qt, but targets
+Ubuntu 24.04 compatible x86-64 systems rather than every Linux distribution.
 
-- Multiplication must be explicit: use `2*pi` or `2*Ans`, not `2pi` or `2Ans`.
-- `Ans` and calculation history exist only for the current application session.
-- Function and constant names are case-sensitive; the previous result is spelled `Ans`.
-- User-defined variables and assignments are not supported.
-- Percentage is context-free: `200+10%` evaluates to `200.1`, not `220`.
-
-## Project status
-
-The project is complete in its current scope. Version 1.0.0 has been released.
-
-## License
-
-This project is licensed under the MIT License. See the `LICENSE` file for details.
-
-## Linux system integration
-
-For a distribution package or staged system installation, configure with
-`-DCALCULATOR_SYSTEM_INTEGRATION=ON -DCALCULATOR_DEPLOY_QT=OFF`. This installs
-`franek-calculator`, the desktop entry and the scalable icon. The default build
-and portable archives retain `Calculator`; no existing `calculator` command is
-modified. System integration uses the system Qt installation.
-
-### Arch Linux package (pre-release)
-
-The recipe in `packaging/arch` currently requires a **local source archive**
-whose top-level directory is `Calculator-1.1.0`. It is not yet the final
-release recipe. For example, after committing the intended source tree:
+Arch package lifecycle after building a package:
 
 ```sh
-mkdir -p /tmp/calculator-pkg
-cp packaging/arch/PKGBUILD /tmp/calculator-pkg/
-git archive --format=tar.gz --prefix=Calculator-1.1.0/ HEAD > /tmp/calculator-pkg/Calculator-1.1.0-local.tar.gz
-cd /tmp/calculator-pkg
-export CALCULATOR_SOURCE_ARCHIVE=Calculator-1.1.0-local.tar.gz
-export CALCULATOR_SOURCE_SHA256=$(sha256sum "$CALCULATOR_SOURCE_ARCHIVE" | cut -d ' ' -f1)
-makepkg -s
+sudo pacman -U ./open-calculator-*.pkg.tar.zst  # install or update
+sudo pacman -R open-calculator                  # remove
 ```
 
-For a downloaded archive, independently verify its origin and expected SHA-256
-before supplying that checksum. Computing a checksum from the same untrusted
-archive does not authenticate it. Release automation generates a separate PKGBUILD with the release URL and
-SHA-256 of a source archive created from the tagged commit; the generated recipe
-is not included in that archive. `makepkg -s` may offer to install build dependencies;
-review its prompt. Install or upgrade the resulting main package with
-`sudo pacman -U ./franek-calculator-1.1.0-1-x86_64.pkg.tar.zst` and remove it
-with `sudo pacman -R franek-calculator`. Pacman tracks the installed files;
-these commands do not change keyboard bindings or the separate portable copy.
+Check the exact filename before installation. No installation method changes
+keyboard shortcuts or existing `~/.local/bin/calculator`.
 
-### Keyboard shortcuts and window rules
+### Windows
 
-See [manual setup for Hyprland, KDE Plasma, GNOME, Xfce and Windows](docs/SHORTCUTS.md),
-including conflict checks, reversal and practical verification status.
+Target platforms are Windows 10 x86-64 (1809 or newer) and Windows 11 x86-64,
+following [Qt 6.8 support](https://doc.qt.io/qt-6.8/windows.html); CI runs on
+Windows Server 2022. The per-user installer adds a Start menu shortcut and can
+be updated by installing a newer version. Remove it through Settings → Apps →
+Installed apps → Open Calculator. Downgrades are not blocked. The portable ZIP
+runs as `bin/OpenCalculator.exe`. Binaries are unsigned and may trigger
+SmartScreen. A prior unreleased Calculator installer uses a different app ID;
+uninstall it separately if you tested it.
+
+Manual, reversible keyboard and window configuration for Hyprland, Plasma,
+GNOME, Xfce and Windows is in [the shortcut guide](docs/SHORTCUTS.md).
+
+## Contributing and license
+
+Open an issue to discuss a bug or proposed change, or submit a pull request with
+focused tests. The mathematical core is separate from the Qt interface; run the
+full CTest suite before submitting changes.
+
+The application source is licensed under [MIT](LICENSE). The logo is adapted
+from Solar Icons / 480 Design and is licensed separately under CC BY 4.0; see
+[attribution and modifications](third_party/solar/NOTICE.md) and the
+[license text](third_party/solar/CC-BY-4.0.txt). Distributed packages include
+these notices and applicable third-party Qt notices and corresponding sources.

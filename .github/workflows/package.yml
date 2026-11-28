@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source_dir="$RUNNER_TEMP/Calculator-Qt-sources-${QT_VERSION}"
+          source_dir="$RUNNER_TEMP/OpenCalculator-Qt-sources-${QT_VERSION}"
           base_url="https://download.qt.io/archive/qt/6.8/${QT_VERSION}/submodules"
           mkdir -p "$source_dir"
           cd "$source_dir"
@@ -42,8 +42,8 @@ jobs:
       - name: Upload Qt corresponding-source artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Calculator-Qt-sources-6.8.3
-          path: ${{ runner.temp }}/Calculator-Qt-sources-6.8.3
+          name: OpenCalculator-Qt-sources-${{ env.QT_VERSION }}
+          path: ${{ runner.temp }}/OpenCalculator-Qt-sources-${{ env.QT_VERSION }}
           if-no-files-found: error
 
   package-linux:
@@ -78,7 +78,7 @@ jobs:
       - name: Install deployable application
         run: >-
           cmake --install build
-          --prefix "$GITHUB_WORKSPACE/package/Calculator-linux-x86_64-ubuntu-24.04"
+          --prefix "$GITHUB_WORKSPACE/package/OpenCalculator-linux-x86_64-ubuntu-24.04"
 
       - name: Include third-party notices
         shell: bash
@@ -86,7 +86,7 @@ jobs:
           qt_licenses="$GITHUB_WORKSPACE/third_party/qt"
           icu_license="$GITHUB_WORKSPACE/third_party/icu/LICENSE.txt"
           platform_notice="$GITHUB_WORKSPACE/third_party/notices/linux/THIRD-PARTY-NOTICES.md"
-          package_licenses="package/Calculator-linux-x86_64-ubuntu-24.04/licenses"
+          package_licenses="package/OpenCalculator-linux-x86_64-ubuntu-24.04/licenses"
           test -d "$qt_licenses"
           test -f "$icu_license"
           test -f "$platform_notice"
@@ -99,8 +99,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          package_root="$GITHUB_WORKSPACE/package/Calculator-linux-x86_64-ubuntu-24.04"
-          executable="$package_root/bin/Calculator"
+          package_root="$GITHUB_WORKSPACE/package/OpenCalculator-linux-x86_64-ubuntu-24.04"
+          executable="$package_root/bin/open-calculator"
           platform_plugin="$package_root/plugins/platforms/libqxcb.so"
 
           test -x "$executable"
@@ -115,7 +115,7 @@ jobs:
           while IFS= read -r -d '' binary; do
             printf '\n%s\n' "$binary" >> "$dependency_report"
             env -u LD_LIBRARY_PATH ldd "$binary" >> "$dependency_report"
-          done < <(find "$package_root" -type f \( -name Calculator -o -name '*.so' -o -name '*.so.*' \) -print0)
+          done < <(find "$package_root" -type f \( -name open-calculator -o -name '*.so' -o -name '*.so.*' \) -print0)
           cat "$dependency_report"
           if grep -F "not found" "$dependency_report"; then
             exit 1
@@ -173,14 +173,14 @@ jobs:
 
       - name: Create Linux archive
         run: >-
-          tar -C package -czf Calculator-linux-x86_64-ubuntu-24.04.tar.gz
-          Calculator-linux-x86_64-ubuntu-24.04
+          tar -C package -czf OpenCalculator-linux-x86_64-ubuntu-24.04.tar.gz
+          OpenCalculator-linux-x86_64-ubuntu-24.04
 
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Calculator-linux-x86_64-ubuntu-24.04
-          path: Calculator-linux-x86_64-ubuntu-24.04.tar.gz
+          name: OpenCalculator-linux-x86_64-ubuntu-24.04
+          path: OpenCalculator-linux-x86_64-ubuntu-24.04.tar.gz
           if-no-files-found: error
 
   package-arch:
@@ -188,7 +188,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Prepare source and generated release recipe
-        run: ./scripts/prepare-arch-source.sh 1.1.0 "$RUNNER_TEMP/arch-package"
+        run: ./scripts/prepare-arch-source.sh "$(cat VERSION)" "$RUNNER_TEMP/arch-package"
       - name: Build and test package in a clean Arch container
         run: >-
           docker run --rm
@@ -223,14 +223,14 @@ jobs:
       - name: Install deployable application
         shell: pwsh
         run: |
-          $installPrefix = Join-Path $env:GITHUB_WORKSPACE "package/Calculator-windows-x86_64"
+          $installPrefix = Join-Path $env:GITHUB_WORKSPACE "package/OpenCalculator-windows-x86_64"
           cmake --install build --config Release --prefix "$installPrefix"
 
       - name: Include third-party notices
         shell: pwsh
         run: |
           $licenseRoot = Join-Path $env:GITHUB_WORKSPACE "third_party"
-          $packageLicenses = "package/Calculator-windows-x86_64/licenses"
+          $packageLicenses = "package/OpenCalculator-windows-x86_64/licenses"
           $requiredSources = @(
             (Join-Path $licenseRoot "qt"),
             (Join-Path $licenseRoot "mesa"),
@@ -258,9 +258,9 @@ jobs:
       - name: Validate Windows package
         shell: pwsh
         run: |
-          $packageRoot = (Resolve-Path "package/Calculator-windows-x86_64").Path
+          $packageRoot = (Resolve-Path "package/OpenCalculator-windows-x86_64").Path
           $binDirectory = Join-Path $packageRoot "bin"
-          $executable = Join-Path $binDirectory "Calculator.exe"
+          $executable = Join-Path $binDirectory "OpenCalculator.exe"
 
           $requiredFiles = @(
             $executable,
@@ -318,12 +318,12 @@ jobs:
         run: |
           $iscc = Join-Path $env:INNO_DIR "ISCC.exe"
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
-          $packageDir = (Resolve-Path "package/Calculator-windows-x86_64").Path
+          $packageDir = (Resolve-Path "package/OpenCalculator-windows-x86_64").Path
           $oldDir = Join-Path $env:RUNNER_TEMP 'old-installer'
           $newDir = Join-Path $env:RUNNER_TEMP 'new-installer'
           New-Item -ItemType Directory -Force -Path $oldDir, $newDir | Out-Null
-          $version = '1.1.0'
-          if ($env:GITHUB_REF_TYPE -eq 'tag') { $version = $env:GITHUB_REF_NAME -replace '^v', '' }
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag does not match VERSION' }
           "INSTALLER_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           & $iscc "/DAppVersion=1.0.0" "/DPackageDir=$packageDir" "/O$oldDir" packaging/windows/calculator.iss
           if ($LASTEXITCODE -ne 0) { throw 'Old installer compilation failed' }
@@ -334,22 +334,22 @@ jobs:
         shell: pwsh
         run: |
           ./tests/integration/TestWindowsInstaller.ps1 `
-            -OldInstaller "$env:RUNNER_TEMP/old-installer/Calculator-windows-x86_64-setup.exe" `
-            -Installer "$env:RUNNER_TEMP/new-installer/Calculator-windows-x86_64-setup.exe" `
+            -OldInstaller "$env:RUNNER_TEMP/old-installer/OpenCalculator-windows-x86_64-setup.exe" `
+            -Installer "$env:RUNNER_TEMP/new-installer/OpenCalculator-windows-x86_64-setup.exe" `
             -ExpectedVersion "$env:INSTALLER_VERSION"
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: Calculator-windows-x86_64-setup
-          path: ${{ runner.temp }}/new-installer/Calculator-windows-x86_64-setup.exe
+          name: OpenCalculator-windows-x86_64-setup
+          path: ${{ runner.temp }}/new-installer/OpenCalculator-windows-x86_64-setup.exe
           if-no-files-found: error
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Calculator-windows-x86_64
-          path: package/Calculator-windows-x86_64
+          name: OpenCalculator-windows-x86_64
+          path: package/OpenCalculator-windows-x86_64
           if-no-files-found: error
 
   assemble-release:
@@ -365,25 +365,25 @@ jobs:
       - name: Download Linux artifact
         uses: actions/download-artifact@v4
         with:
-          name: Calculator-linux-x86_64-ubuntu-24.04
+          name: OpenCalculator-linux-x86_64-ubuntu-24.04
           path: release-input/linux
 
       - name: Download Windows artifact
         uses: actions/download-artifact@v4
         with:
-          name: Calculator-windows-x86_64
+          name: OpenCalculator-windows-x86_64
           path: release-input/windows
 
       - name: Download Windows installer
         uses: actions/download-artifact@v4
         with:
-          name: Calculator-windows-x86_64-setup
+          name: OpenCalculator-windows-x86_64-setup
           path: release-input/windows-installer
 
       - name: Download Qt corresponding-source artifact
         uses: actions/download-artifact@v4
         with:
-          name: Calculator-Qt-sources-6.8.3
+          name: OpenCalculator-Qt-sources-${{ env.QT_VERSION }}
           path: release-input/qt-sources
 
       - name: Prepare release assets
@@ -393,37 +393,38 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             tag="$GITHUB_REF_NAME"
           else
-            tag="v1.1.0"
+            tag="v$(cat VERSION)"
           fi
           version="${tag#v}"
+          [[ "$version" == "$(cat VERSION)" ]] || { echo "Tag does not match VERSION" >&2; exit 1; }
           assets_dir="$GITHUB_WORKSPACE/release-assets"
           mkdir -p "$assets_dir"
 
-          cp release-input/linux/Calculator-linux-x86_64-ubuntu-24.04.tar.gz \
-            "$assets_dir/Calculator-${tag}-linux-x86_64-ubuntu-24.04.tar.gz"
+          cp release-input/linux/OpenCalculator-linux-x86_64-ubuntu-24.04.tar.gz \
+            "$assets_dir/OpenCalculator-${tag}-linux-x86_64-ubuntu-24.04.tar.gz"
 
           (
             cd release-input/windows
             zip -r \
-              "$assets_dir/Calculator-${tag}-windows-x86_64.zip" .
+              "$assets_dir/OpenCalculator-${tag}-windows-x86_64.zip" .
           )
 
-          cp release-input/windows-installer/Calculator-windows-x86_64-setup.exe \
-            "$assets_dir/Calculator-${tag}-windows-x86_64-setup.exe"
+          cp release-input/windows-installer/OpenCalculator-windows-x86_64-setup.exe \
+            "$assets_dir/OpenCalculator-${tag}-windows-x86_64-setup.exe"
 
           tar -C release-input/qt-sources -czf \
-            "$assets_dir/Calculator-Qt-sources-${QT_VERSION}.tar.gz" .
+            "$assets_dir/OpenCalculator-Qt-sources-${QT_VERSION}.tar.gz" .
 
           ./scripts/prepare-arch-source.sh "$version" "$assets_dir/arch"
-          mv "$assets_dir/arch/Calculator-${version}.tar.gz" "$assets_dir/"
+          mv "$assets_dir/arch/OpenCalculator-${version}.tar.gz" "$assets_dir/"
           mv "$assets_dir/arch/PKGBUILD" "$assets_dir/PKGBUILD"
           rmdir "$assets_dir/arch"
-          (cd "$assets_dir" && sha256sum -- Calculator-* PKGBUILD > SHA256SUMS && sha256sum -c SHA256SUMS)
+          (cd "$assets_dir" && sha256sum -- OpenCalculator-* PKGBUILD > SHA256SUMS && sha256sum -c SHA256SUMS)
 
       - name: Upload staged release assets (dry run)
         uses: actions/upload-artifact@v4
         with:
-          name: Calculator-release-assets
+          name: OpenCalculator-release-assets
           path: release-assets/*
           if-no-files-found: error
 
@@ -437,7 +438,7 @@ jobs:
       - name: Download verified release assets
         uses: actions/download-artifact@v4
         with:
-          name: Calculator-release-assets
+          name: OpenCalculator-release-assets
           path: release-assets
       - name: Verify release checksums
         run: cd release-assets && sha256sum -c SHA256SUMS
@@ -455,6 +456,6 @@ jobs:
           else
             gh release create "$tag" release-assets/* \
               --verify-tag \
-              --title "Calculator $tag" \
+              --title "Open Calculator $tag" \
               --generate-notes
           fi

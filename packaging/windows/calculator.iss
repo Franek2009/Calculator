@@ -6,19 +6,19 @@
 #endif
 
 [Setup]
-AppId=io.github.Franek2009.Calculator
-AppName=Calculator
+AppId=io.github.Franek2009.OpenCalculator
+AppName=Open Calculator
 AppVersion={#AppVersion}
 AppPublisher=Franek2009
 AppPublisherURL=https://github.com/Franek2009/Calculator
-DefaultDirName={localappdata}\Programs\FranekCalculator
+DefaultDirName={localappdata}\Programs\OpenCalculator
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 DisableProgramGroupPage=yes
-UninstallDisplayIcon={app}\bin\Calculator.exe
+UninstallDisplayIcon={app}\bin\OpenCalculator.exe
 SetupIconFile=calculator.ico
-OutputBaseFilename=Calculator-windows-x86_64-setup
+OutputBaseFilename=OpenCalculator-windows-x86_64-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -29,4 +29,4 @@ RestartApplications=no
 Source: "{#PackageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Calculator (Franek2009)"; Filename: "{app}\bin\Calculator.exe"; WorkingDir: "{app}\bin"
+Name: "{autoprograms}\Open Calculator"; Filename: "{app}\bin\OpenCalculator.exe"; WorkingDir: "{app}\bin"
