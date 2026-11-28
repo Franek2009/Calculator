@@ -162,26 +162,7 @@ review its prompt. Install or upgrade the resulting main package with
 with `sudo pacman -R franek-calculator`. Pacman tracks the installed files;
 these commands do not change keyboard bindings or the separate portable copy.
 
-### Hyprland shortcut and window rule
+### Keyboard shortcuts and window rules
 
-These are optional manual settings. First inspect `hyprctl binds` for an
-existing `XF86Calculator` assignment and decide whether to replace it; hardware
-may expose a different key. In a Hyprland 0.57 Lua configuration, use:
-
-```lua
-hl.bind("XF86Calculator", hl.dsp.exec_cmd("franek-calculator"))
-hl.window_rule({
-    match = { class = "^(io[.]github[.]Franek2009[.]Calculator|franek-calculator)$" },
-    float = true,
-    center = true,
-})
-```
-
-The first class is the observed native Wayland app ID; the second is the
-observed XWayland class. Check `hyprctl clients` on your system. Older Hyprland
-versions using hyprlang require their own syntax. To undo, remove the entries
-you added and reload your configuration, restoring any binding you chose to
-replace. Existing `~/.local/bin/calculator` and its bindings are untouched.
-See the [Hyprland binds](https://wiki.hypr.land/0.57.0/configuring/core/binds/)
-and [window rules](https://wiki.hypr.land/0.57.0/configuring/core/rules/window-rules/)
-documentation.
+See [manual setup for Hyprland, KDE Plasma, GNOME, Xfce and Windows](docs/SHORTCUTS.md),
+including conflict checks, reversal and practical verification status.
