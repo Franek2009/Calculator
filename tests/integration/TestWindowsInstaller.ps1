@@ -27,15 +27,26 @@ try {
     if (-not (Test-Path $shortcut)) { throw 'Start menu shortcut missing' }
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
     if ($link.TargetPath -ne (Join-Path $installDir 'bin\Calculator.exe')) { throw 'Incorrect shortcut target' }
-    $app = Start-Process -FilePath (Join-Path $installDir 'bin\Calculator.exe') -PassThru
-    Start-Sleep -Seconds 3
-    if ($app.HasExited) { throw 'Installed application did not stay running' }
-    Stop-Process -Id $app.Id -Force
-    Invoke-Setup $Installer $installArgs
+    $savedPath = $env:PATH
+    try {
+        $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+        $app = Start-Process -FilePath (Join-Path $installDir 'bin\Calculator.exe') -PassThru
+        Start-Sleep -Seconds 3
+        if ($app.HasExited) { throw 'Installed application did not stay running with isolated PATH' }
+        # Restart Manager should close the running application during reinstall.
+        Invoke-Setup $Installer ($installArgs + @('/CLOSEAPPLICATIONS'))
+        $app.Refresh()
+        if (-not $app.HasExited) { throw 'Installer did not close the application holding its executable' }
+    } finally {
+        $env:PATH = $savedPath
+        if ($app -and -not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+    }
+    $installedFiles = @(Get-ChildItem $installDir -File -Recurse | Where-Object { $_.Name -notmatch '^unins[0-9]+\.(exe|dat|msg)$' } | ForEach-Object { $_.FullName })
     Set-Content -Path $sentinel -Value 'keep'
     $uninstaller = Join-Path $installDir 'unins000.exe'
     Invoke-Setup $uninstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
     if ((Test-Path $registry) -or (Test-Path $shortcut) -or (Test-Path (Join-Path $installDir 'bin\Calculator.exe'))) { throw 'Uninstall left registered application files' }
+    foreach ($file in $installedFiles) { if (Test-Path $file) { throw "Uninstall left installed file: $file" } }
     if (-not (Test-Path $sentinel)) { throw 'Uninstall removed user data' }
 } finally {
     $uninstaller = Join-Path $installDir 'unins000.exe'

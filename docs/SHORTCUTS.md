@@ -11,9 +11,9 @@ an alternative. Repeated presses currently open multiple windows.
 
 Practical evidence on Hyprland 0.57.2: native Wayland app ID is
 `io.github.Franek2009.Calculator`; XWayland class is `franek-calculator`.
-The Lua rule below was parsed in an isolated nested session and produced a
-floating window. The nested monitor's logical area was smaller than the window;
-its resulting position was not centered. Test centering on your own monitor.
+The Lua rule below was tested in an isolated nested session on a virtual
+1920×1080 monitor at scale 1: the 680×620 floating window was centered. On a
+smaller logical monitor the window may not fit; verify the result on your setup.
 The physical binding was previously tested by the project user on Hyprland
 0.57.2; it was not retested during this change.
 
@@ -24,7 +24,7 @@ window class. If the key is free, add this to your Lua configuration:
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("franek-calculator"))
 hl.window_rule({
     match = { class = "^(io[.]github[.]Franek2009[.]Calculator|franek-calculator)$" },
-    float = true, center = true,
+    float = true, center = true, size = { 680, 620 },
 })
 ```
 

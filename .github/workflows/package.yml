@@ -183,6 +183,19 @@ jobs:
           path: Calculator-linux-x86_64-ubuntu-24.04.tar.gz
           if-no-files-found: error
 
+  package-arch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare source and generated release recipe
+        run: ./scripts/prepare-arch-source.sh 1.1.0 "$RUNNER_TEMP/arch-package"
+      - name: Build and test package in a clean Arch container
+        run: >-
+          docker run --rm
+          -v "$RUNNER_TEMP/arch-package:/work"
+          -v "$GITHUB_WORKSPACE/scripts/test-arch-package.sh:/test-arch-package.sh:ro"
+          archlinux:base-devel bash /test-arch-package.sh
+
   package-windows:
     runs-on: windows-2022
 
@@ -288,10 +301,22 @@ jobs:
             $env:PATH = $savedPath
           }
 
+      - name: Install pinned Inno Setup
+        shell: pwsh
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $setup
+          $expected = '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732'
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $expected) { throw 'Inno Setup SHA-256 mismatch' }
+          $innoDir = Join-Path $env:RUNNER_TEMP 'InnoSetup-6.7.3'
+          $p = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$innoDir`"") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Inno Setup installation failed: $($p.ExitCode)" }
+          "INNO_DIR=$innoDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Build Windows installers
         shell: pwsh
         run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $iscc = Join-Path $env:INNO_DIR "ISCC.exe"
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           $packageDir = (Resolve-Path "package/Calculator-windows-x86_64").Path
           $oldDir = Join-Path $env:RUNNER_TEMP 'old-installer'
@@ -327,14 +352,16 @@ jobs:
           path: package/Calculator-windows-x86_64
           if-no-files-found: error
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [package-linux, package-windows, package-qt-sources]
+  assemble-release:
+    needs: [package-linux, package-windows, package-qt-sources, package-arch]
     permissions:
-      contents: write
+      contents: read
     runs-on: ubuntu-24.04
 
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
       - name: Download Linux artifact
         uses: actions/download-artifact@v4
         with:
@@ -363,7 +390,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="v1.1.0"
+          fi
+          version="${tag#v}"
           assets_dir="$GITHUB_WORKSPACE/release-assets"
           mkdir -p "$assets_dir"
 
@@ -382,6 +414,33 @@ jobs:
           tar -C release-input/qt-sources -czf \
             "$assets_dir/Calculator-Qt-sources-${QT_VERSION}.tar.gz" .
 
+          ./scripts/prepare-arch-source.sh "$version" "$assets_dir/arch"
+          mv "$assets_dir/arch/Calculator-${version}.tar.gz" "$assets_dir/"
+          mv "$assets_dir/arch/PKGBUILD" "$assets_dir/PKGBUILD"
+          rmdir "$assets_dir/arch"
+          (cd "$assets_dir" && sha256sum -- Calculator-* PKGBUILD > SHA256SUMS && sha256sum -c SHA256SUMS)
+
+      - name: Upload staged release assets (dry run)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Calculator-release-assets
+          path: release-assets/*
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [assemble-release]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified release assets
+        uses: actions/download-artifact@v4
+        with:
+          name: Calculator-release-assets
+          path: release-assets
+      - name: Verify release checksums
+        run: cd release-assets && sha256sum -c SHA256SUMS
       - name: Create or update GitHub Release
         shell: bash
         env:

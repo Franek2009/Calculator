@@ -66,6 +66,10 @@ Ready-to-run builds are available from the
 
 ### Windows x86-64
 
+The target platforms are Windows 10 x86-64 (1809 or newer) and Windows 11
+x86-64, following [Qt 6.8 platform support](https://doc.qt.io/qt-6.8/windows.html).
+CI tests Windows Server 2022; Windows 10 and 11 desktop testing remains manual.
+
 The Windows x86-64 installer is built alongside the portable `.zip`. Run the
 installer to install for the current user and add a Start menu shortcut; no
 administrator rights are required for the default location. Install a newer
@@ -155,8 +159,9 @@ makepkg -s
 
 For a downloaded archive, independently verify its origin and expected SHA-256
 before supplying that checksum. Computing a checksum from the same untrusted
-archive does not authenticate it. The final release URL and verified checksum
-must be added after tagging. `makepkg -s` may offer to install build dependencies;
+archive does not authenticate it. Release automation generates a separate PKGBUILD with the release URL and
+SHA-256 of a source archive created from the tagged commit; the generated recipe
+is not included in that archive. `makepkg -s` may offer to install build dependencies;
 review its prompt. Install or upgrade the resulting main package with
 `sudo pacman -U ./franek-calculator-1.1.0-1-x86_64.pkg.tar.zst` and remove it
 with `sudo pacman -R franek-calculator`. Pacman tracks the installed files;
