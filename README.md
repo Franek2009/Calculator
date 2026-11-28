@@ -66,9 +66,17 @@ Ready-to-run builds are available from the
 
 ### Windows x86-64
 
-Download the Windows x86-64 `.zip` archive, extract it, and run
-`bin/Calculator.exe`. The executable is not code-signed, so Windows may display
-a SmartScreen warning.
+The Windows x86-64 installer is built alongside the portable `.zip`. Run the
+installer to install for the current user and add a Start menu shortcut; no
+administrator rights are required for the default location. Install a newer
+version over the existing installation to update it. Use Windows Settings →
+Apps → Installed apps → Calculator → Uninstall to remove installed files and
+the shortcut. The installer does not automatically prevent installing an older
+version over a newer one; check the version before installing. User-created
+files in the installation directory are not intentionally deleted.
+
+For portable use, extract the `.zip` and run `bin/Calculator.exe`. The installer
+and executable are not code-signed, so Windows may display a SmartScreen warning.
 
 ### Linux x86-64
 

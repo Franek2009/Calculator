@@ -47,6 +47,11 @@ add_executable(Calculator
     src/main.cpp
 )
 
+if(WIN32)
+    target_sources(Calculator PRIVATE packaging/windows/calculator.rc)
+    target_include_directories(Calculator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows)
+endif()
+
 target_link_libraries(Calculator PRIVATE CalculatorUi)
 
 set_target_properties(Calculator PROPERTIES
