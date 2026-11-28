@@ -26,7 +26,9 @@ test -n "$upgrade"
 pacman -U --noconfirm "$upgrade"
 [ "$(pacman -Q open-calculator)" = "open-calculator ${version}-2" ]
 pacman -R --noconfirm open-calculator
-! pacman -Q open-calculator
-! test -e /usr/bin/open-calculator
-! test -e /usr/share/applications/io.github.Franek2009.OpenCalculator.desktop
-! test -e /usr/share/icons/hicolor/scalable/apps/io.github.Franek2009.OpenCalculator.svg
+if pacman -Q open-calculator >/dev/null 2>&1; then
+  echo 'Package remains installed' >&2; exit 1
+fi
+for path in /usr/bin/open-calculator /usr/share/applications/io.github.Franek2009.OpenCalculator.desktop /usr/share/icons/hicolor/scalable/apps/io.github.Franek2009.OpenCalculator.svg; do
+  if test -e "$path"; then echo "File remains after uninstall: $path" >&2; exit 1; fi
+done

@@ -79,11 +79,11 @@ install(TARGETS OpenCalculator
 if(CALCULATOR_SYSTEM_INTEGRATION)
     install(FILES LICENSE README.md third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt
         DESTINATION ${CMAKE_INSTALL_DOCDIR})
-    install(FILES docs/SHORTCUTS.md docs/ROADMAP.md docs/logo.png DESTINATION ${CMAKE_INSTALL_DOCDIR}/docs)
+    install(FILES docs/SHORTCUTS.md docs/ROADMAP.md docs/MANUAL_TESTING.md docs/REPOSITORY_RENAME.md docs/logo.png docs/screenshot.png DESTINATION ${CMAKE_INSTALL_DOCDIR}/docs)
     install(FILES third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt DESTINATION ${CMAKE_INSTALL_DOCDIR}/third_party/solar)
 else()
     install(FILES LICENSE README.md DESTINATION .)
-    install(FILES docs/SHORTCUTS.md docs/ROADMAP.md docs/logo.png DESTINATION docs)
+    install(FILES docs/SHORTCUTS.md docs/ROADMAP.md docs/MANUAL_TESTING.md docs/REPOSITORY_RENAME.md docs/logo.png docs/screenshot.png DESTINATION docs)
     install(FILES third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt DESTINATION third_party/solar)
     install(FILES third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt DESTINATION licenses/SolarIcons)
 endif()

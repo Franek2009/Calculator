@@ -5,6 +5,8 @@ by Solar Icons / 480 Design:
 
 - Source: https://www.svgrepo.com/svg/523218/calculator
 - Original collection: https://www.figma.com/community/file/1166831539721848736
+- Additional license references: https://solar-icons.dev/docs/v1/community/license
+  and https://github.com/iconify/icon-sets/blob/master/collections.md#solar
 - License: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/; see `CC-BY-4.0.txt`.
 

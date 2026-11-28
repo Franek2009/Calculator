@@ -7,6 +7,8 @@ Windows. Built with C++20 and Qt 6 Widgets, it offers a keyboard-friendly
 interface and a small, testable expression engine. The project welcomes bug
 reports, documentation improvements, tests, and code contributions.
 
+![Open Calculator screenshot](docs/screenshot.png)
+
 ## Features
 
 - Arithmetic, exponentiation, parentheses, unary negation, factorial and percentage.
@@ -17,6 +19,19 @@ reports, documentation improvements, tests, and code contributions.
 
 History and `Ans` last only for the current session. Multiplication is explicit:
 write `2*pi`, not `2pi`. Percentage means division by 100: `200+10%` is `200.1`.
+
+## Architecture
+
+Expressions flow through a Qt-independent `Lexer → Parser → AST → Evaluator` pipeline. The Qt Widgets interface manages the current session, history and `Ans`.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Enter | Calculate |
+| Escape or Ctrl+L | Clear expression |
+| Ctrl+H | Toggle history |
+| Ctrl+Shift+H | Clear history |
 
 ## Build and test
 
@@ -48,10 +63,29 @@ archive and verified checksum. See [release preparation](docs/ROADMAP.md).
 A portable Linux archive uses `bin/open-calculator` and includes Qt, but targets
 Ubuntu 24.04 compatible x86-64 systems rather than every Linux distribution.
 
-Arch package lifecycle after building a package:
+Build a local package from a clean committed checkout (requires Arch build tools,
+CMake, Ninja, Qt 6 and Catch2 3). Review dependencies before `makepkg -s`, which
+may request system installation:
 
 ```sh
-sudo pacman -U ./open-calculator-*.pkg.tar.zst  # install or update
+mkdir -p /tmp/open-calculator-pkg
+cp packaging/arch/PKGBUILD /tmp/open-calculator-pkg/
+version=$(cat VERSION)
+git archive --format=tar.gz --prefix="OpenCalculator-${version}/" HEAD > "/tmp/open-calculator-pkg/OpenCalculator-${version}.tar.gz"
+cd /tmp/open-calculator-pkg
+export CALCULATOR_SOURCE_ARCHIVE="OpenCalculator-${version}.tar.gz"
+export CALCULATOR_SOURCE_SHA256=$(sha256sum "$CALCULATOR_SOURCE_ARCHIVE" | cut -d ' ' -f1)
+makepkg -s
+```
+
+A checksum computed from a local archive checks integrity, not authenticity. For
+a release, verify the published checksum and use the release's generated PKGBUILD.
+
+Arch package lifecycle after building the package (replace the version only if
+building a different release):
+
+```sh
+sudo pacman -U ./open-calculator-1.1.0-1-x86_64.pkg.tar.zst  # install or update
 sudo pacman -R open-calculator                  # remove
 ```
 
