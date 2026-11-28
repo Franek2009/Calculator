@@ -710,11 +710,13 @@ namespace CalculatorUI
     {
         messageLabel->setText(message);
         if (type == "result") {
+            resultDisplay->setPlaceholderText("0");
             resultDisplay->setText(message.startsWith("Result: ") ? message.mid(8) : message);
             resultDisplay->setCursorPosition(resultDisplay->text().size());
             messageLabel->hide();
         } else if (type == "error") {
             resultDisplay->clear();
+            resultDisplay->setPlaceholderText({});
             messageLabel->show();
         } else {
             messageLabel->hide();
