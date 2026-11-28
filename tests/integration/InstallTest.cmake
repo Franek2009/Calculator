@@ -7,15 +7,17 @@ execute_process(COMMAND "${CMAKE_COMMAND}" --install "${BUILD_DIR}" --prefix "${
 if(NOT result EQUAL 0)
     message(FATAL_ERROR "Installation failed: ${result}")
 endif()
-set(id io.github.Franek2009.Calculator)
-foreach(path "${BINDIR}/franek-calculator" "${DATADIR}/applications/${id}.desktop"
-             "${DATADIR}/icons/hicolor/scalable/apps/${id}.svg")
+set(id io.github.Franek2009.OpenCalculator)
+foreach(path "${BINDIR}/open-calculator" "${DATADIR}/applications/${id}.desktop"
+             "${DATADIR}/icons/hicolor/scalable/apps/${id}.svg"
+             "${DOCDIR}/docs/SHORTCUTS.md" "${DOCDIR}/docs/logo.png"
+             "${DOCDIR}/third_party/solar/NOTICE.md" "${DOCDIR}/third_party/solar/CC-BY-4.0.txt")
     if(NOT EXISTS "${STAGE_DIR}/${path}")
         message(FATAL_ERROR "Missing installed file: ${path}")
     endif()
 endforeach()
 file(READ "${STAGE_DIR}/${DATADIR}/applications/${id}.desktop" desktop)
-foreach(entry "Exec=franek-calculator" "Icon=${id}" "StartupWMClass=franek-calculator")
+foreach(entry "Exec=open-calculator" "Icon=${id}" "StartupWMClass=OpenCalculator")
     string(FIND "${desktop}" "${entry}\n" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Missing desktop entry: ${entry}")

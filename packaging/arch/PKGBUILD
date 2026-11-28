@@ -1,12 +1,12 @@
 # Local pre-release recipe. Supply a source archive and its independently
 # verified SHA-256. Replace with the v1.1.0 release URL and checksum after tagging.
-pkgname=franek-calculator
+pkgname=open-calculator
 pkgver=1.1.0
 pkgrel=1
 pkgdesc='A compact Qt scientific calculator'
 arch=('x86_64')
 url='https://github.com/Franek2009/Calculator'
-license=('MIT')
+license=('MIT' 'CC-BY-4.0')
 depends=('qt6-base')
 makedepends=('cmake' 'ninja')
 checkdepends=('catch2')
@@ -14,7 +14,7 @@ source=("${CALCULATOR_SOURCE_ARCHIVE:?Set CALCULATOR_SOURCE_ARCHIVE to a local s
 sha256sums=("${CALCULATOR_SOURCE_SHA256:?Set CALCULATOR_SOURCE_SHA256 to its verified SHA-256}")
 
 build() {
-  cmake -S "$srcdir/Calculator-$pkgver" -B build -G Ninja \
+  cmake -S "$srcdir/OpenCalculator-$pkgver" -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
     -DCALCULATOR_SYSTEM_INTEGRATION=ON -DCALCULATOR_DEPLOY_QT=OFF \
     -DBUILD_TESTING=ON
@@ -27,5 +27,7 @@ check() {
 
 package() {
   DESTDIR="$pkgdir" cmake --install build
-  install -Dm644 "$srcdir/Calculator-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$srcdir/OpenCalculator-$pkgver/third_party/solar/NOTICE.md" "$pkgdir/usr/share/licenses/$pkgname/solar-NOTICE.md"
+  install -Dm644 "$srcdir/OpenCalculator-$pkgver/third_party/solar/CC-BY-4.0.txt" "$pkgdir/usr/share/licenses/$pkgname/CC-BY-4.0.txt"
+  install -Dm644 "$srcdir/OpenCalculator-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

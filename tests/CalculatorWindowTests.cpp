@@ -1,3 +1,4 @@
+#include <QIcon>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -15,6 +16,7 @@ class CalculatorWindowTests : public QObject
     Q_OBJECT
 
 private slots:
+    void brandingResourcesAreAvailable();
     void acceptsACompleteExpressionFromThePhysicalKeyboard();
     void insertsDigitsAndOperatorsWithButtons();
     void calculatesExpressionWithButton();
@@ -57,6 +59,15 @@ namespace
         window.show();
         QTest::qWait(10);
     }
+}
+
+void CalculatorWindowTests::brandingResourcesAreAvailable()
+{
+    const QIcon icon(":/branding/OpenCalculator.png");
+    QVERIFY(!icon.isNull());
+    QVERIFY(!icon.pixmap(32, 32).isNull());
+    CalculatorUI::CalculatorWindow window;
+    QCOMPARE(window.windowTitle(), QStringLiteral("Open Calculator"));
 }
 
 void CalculatorWindowTests::acceptsACompleteExpressionFromThePhysicalKeyboard()

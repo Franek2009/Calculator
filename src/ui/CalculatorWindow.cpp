@@ -264,7 +264,7 @@ namespace CalculatorUI
         : QMainWindow(parent),
           angleMode(Calculator::AngleMode::Radians)
     {
-        setWindowTitle("Calculator");
+        setWindowTitle("Open Calculator");
         setMinimumSize(calculatorMinimumWidth, calculatorMinimumHeight);
         resize(680, 620);
         setStyleSheet(windowStyle);
