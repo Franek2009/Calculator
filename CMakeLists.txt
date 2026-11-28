@@ -40,6 +40,7 @@ target_include_directories(CalculatorCore
 
 add_library(CalculatorUi STATIC
     src/ui/CalculatorWindow.cpp
+    src/ui/Appearance.cpp
 )
 
 target_link_libraries(CalculatorUi PUBLIC CalculatorCore Qt6::Widgets)
@@ -80,10 +81,12 @@ if(CALCULATOR_SYSTEM_INTEGRATION)
     install(FILES LICENSE README.md third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt
         DESTINATION ${CMAKE_INSTALL_DOCDIR})
     install(FILES docs/SHORTCUTS.md docs/ROADMAP.md docs/MANUAL_TESTING.md docs/REPOSITORY_RENAME.md docs/logo.png docs/screenshot.png DESTINATION ${CMAKE_INSTALL_DOCDIR}/docs)
+    install(DIRECTORY docs/screenshots DESTINATION ${CMAKE_INSTALL_DOCDIR}/docs)
     install(FILES third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt DESTINATION ${CMAKE_INSTALL_DOCDIR}/third_party/solar)
 else()
     install(FILES LICENSE README.md DESTINATION .)
     install(FILES docs/SHORTCUTS.md docs/ROADMAP.md docs/MANUAL_TESTING.md docs/REPOSITORY_RENAME.md docs/logo.png docs/screenshot.png DESTINATION docs)
+    install(DIRECTORY docs/screenshots DESTINATION docs)
     install(FILES third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt DESTINATION third_party/solar)
     install(FILES third_party/solar/NOTICE.md third_party/solar/CC-BY-4.0.txt DESTINATION licenses/SolarIcons)
 endif()
@@ -140,6 +143,9 @@ if(BUILD_TESTING)
 
     include(Catch)
     catch_discover_tests(CalculatorTests)
+
+    add_executable(UiScreenshots tests/UiScreenshots.cpp)
+    target_link_libraries(UiScreenshots PRIVATE CalculatorUi Qt6::Widgets)
 
     add_executable(CalculatorUiTests
         tests/CalculatorWindowTests.cpp
