@@ -1,0 +1,31 @@
+# Local pre-release recipe. Supply a source archive and its independently
+# verified SHA-256. Replace with the v1.1.0 release URL and checksum after tagging.
+pkgname=franek-calculator
+pkgver=1.1.0
+pkgrel=1
+pkgdesc='A compact Qt scientific calculator'
+arch=('x86_64')
+url='https://github.com/Franek2009/Calculator'
+license=('MIT')
+depends=('qt6-base')
+makedepends=('cmake' 'ninja')
+checkdepends=('catch2')
+source=("${CALCULATOR_SOURCE_ARCHIVE:?Set CALCULATOR_SOURCE_ARCHIVE to a local source archive}")
+sha256sums=("${CALCULATOR_SOURCE_SHA256:?Set CALCULATOR_SOURCE_SHA256 to its verified SHA-256}")
+
+build() {
+  cmake -S "$srcdir/Calculator-$pkgver" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCALCULATOR_SYSTEM_INTEGRATION=ON -DCALCULATOR_DEPLOY_QT=OFF \
+    -DBUILD_TESTING=ON
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$srcdir/Calculator-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

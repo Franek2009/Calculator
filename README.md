@@ -129,6 +129,31 @@ For a distribution package or staged system installation, configure with
 and portable archives retain `Calculator`; no existing `calculator` command is
 modified. System integration uses the system Qt installation.
 
+### Arch Linux package (pre-release)
+
+The recipe in `packaging/arch` currently requires a **local source archive**
+whose top-level directory is `Calculator-1.1.0`. It is not yet the final
+release recipe. For example, after committing the intended source tree:
+
+```sh
+mkdir -p /tmp/calculator-pkg
+cp packaging/arch/PKGBUILD /tmp/calculator-pkg/
+git archive --format=tar.gz --prefix=Calculator-1.1.0/ HEAD > /tmp/calculator-pkg/Calculator-1.1.0-local.tar.gz
+cd /tmp/calculator-pkg
+export CALCULATOR_SOURCE_ARCHIVE=Calculator-1.1.0-local.tar.gz
+export CALCULATOR_SOURCE_SHA256=$(sha256sum "$CALCULATOR_SOURCE_ARCHIVE" | cut -d ' ' -f1)
+makepkg -s
+```
+
+For a downloaded archive, independently verify its origin and expected SHA-256
+before supplying that checksum. Computing a checksum from the same untrusted
+archive does not authenticate it. The final release URL and verified checksum
+must be added after tagging. `makepkg -s` may offer to install build dependencies;
+review its prompt. Install or upgrade the resulting main package with
+`sudo pacman -U ./franek-calculator-1.1.0-1-x86_64.pkg.tar.zst` and remove it
+with `sudo pacman -R franek-calculator`. Pacman tracks the installed files;
+these commands do not change keyboard bindings or the separate portable copy.
+
 ### Hyprland shortcut and window rule
 
 These are optional manual settings. First inspect `hyprctl binds` for an

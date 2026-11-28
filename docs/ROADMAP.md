@@ -1,6 +1,6 @@
 # Calculator v1.1.0 — roadmap
 
-Status: M0 complete; scope and names below are proposals pending acceptance. No mathematical feature changes. No automatic shortcut changes or AUR publication. Single instance is undecided.
+Status: M0 accepted; M1 and M2 implemented and locally verified, with clean-chroot and package lifecycle verification pending. Names and Inno Setup accepted. No mathematical feature changes, automatic shortcut changes, single instance or AUR publication in v1.1.0.
 
 ## Baseline and naming proposal
 
@@ -22,17 +22,17 @@ Baseline (2026-11-28): clean Release build with GCC 16.2.1, CMake 4.5.1, Qt 6.12
 
 ## M1 — Linux integration (depends on M0 decisions)
 
-- [ ] Establish approved identity, icon and consistent installed executable.
-- [ ] Install desktop entry and themed icon via CMake into standard directories; ensure system Qt and portable deployments remain distinct.
-- [ ] Validate desktop entry, icon discovery, launch, window identity and install staging; document safe removal through package management.
-- [ ] Verify existing portable archive layout and launch remain compatible.
+- [x] Establish approved identity, icon and consistent installed executable.
+- [x] Install desktop entry and themed icon via CMake into standard directories; ensure system Qt and portable deployments remain distinct.
+- [ ] Validate icon discovery and menu launch on additional desktops. Desktop validation, staged installation and Hyprland Wayland/XWayland identity were checked locally; removal via pacman is documented.
+- [ ] Verify existing portable archive layout and launch remain compatible across release CI platforms.
 
 Acceptance: application launches from menu on tested Linux desktops and packaging tests pass without modifying user configuration.
 
 ## M2 — Arch package (depends on M1)
 
-- [ ] Write PKGBUILD using tagged release source archive with pinned SHA-256, version and pkgrel; use CMake and system `qt6-base`, never bundled Qt (`CALCULATOR_DEPLOY_QT=OFF`).
-- [ ] Declare build/test dependencies including Catch2 3; use `check()` for CTest where supported, stage with `DESTDIR` under `/usr`, install MIT license in package-specific license directory.
+- [ ] Replace the local-source PKGBUILD with tagged release URL and verified SHA-256 after tagging; it uses system `qt6-base` and `CALCULATOR_DEPLOY_QT=OFF`.
+- [x] Declare build/test dependencies including Catch2 3; use `check()` for CTest, stage with `DESTDIR` under `/usr`, install MIT license in package-specific license directory.
 - [ ] Build in clean Arch chroot; inspect files and dependencies; install, upgrade and remove with pacman and run app.
 - [ ] Verify published tag/archive and checksum before each release; handle source archive availability at release time.
 
@@ -50,7 +50,7 @@ Acceptance: clean non-admin install, launch, upgrade and uninstall on supported 
 
 - [ ] Document manual assignment and removal for Hyprland, KDE Plasma, GNOME, Xfce and Windows, including conflict checks, limitations and tested versions.
 - [ ] Test Hyprland 0.57.2 floating and centered rule against observed class; document config syntax and reversal.
-- [ ] Resolve single-instance decision separately; if approved, specify IPC, session isolation, race and focus limitations before implementation.
+- [x] Single-instance behavior is deferred beyond v1.1.0.
 
 Acceptance: instructions tested on identified versions, no configuration edited by installer or app; limitations explicitly documented.
 
@@ -71,9 +71,9 @@ Acceptance: release assets and notes match tested artifacts; publication is a se
 
 ## Decisions and risks
 
-- Approve names and identifiers, especially conflict with existing `calculator` and Qt's observed window identity.
-- Approve Inno Setup versus MSI/WiX and Windows support baseline; select and pin tool versions in M3/M5.
-- Decide whether single-instance behavior belongs in v1.1.0 and its default. Wayland focus is compositor-controlled.
+- Accepted names do not replace the existing `calculator` command. Qt window identity was observed as `io.github.Franek2009.Calculator` on Wayland and `franek-calculator` on XWayland.
+- Inno Setup accepted; decide Windows support baseline and pin tool versions in M3/M5.
+- Single-instance behavior is deferred beyond v1.1.0. Wayland focus is compositor-controlled.
 - Test on real target desktops and Windows; CI offscreen tests cannot prove physical key handling or focus behavior. Unavailable machines must be reported, not assumed passing.
 - Source checksums require a fixed release tag; handle initial release bootstrap without mutable or unchecked sources.
 
@@ -86,3 +86,10 @@ Acceptance: release assets and notes match tested artifacts; publication is a se
 | NSIS | Supports per-user paths and uninstallers; update, removal and registry behavior require explicit script design. | CLI compiler and silent modes fit CI; flexible but more lifecycle logic to maintain. |
 
 References: [Inno privilege mode](https://jrsoftware.org/inno-setup/documentation/topic_setup_privilegesrequired.htm), [Inno update FAQ](https://jrsoftware.org/inno-setup/faq), [WiX package scope](https://docs.firegiant.com/wix/schema/wxs/packagescopetype/), [WiX upgrade](https://docs.firegiant.com/wix/tutorial/sprint1/spike-explore-package/), [NSIS multi-user](https://nsis.sourceforge.io/Docs/MultiUser/Readme.html), [NSIS CLI](https://nsis.sourceforge.io/Docs/Chapter3.html).
+
+### M1/M2 local verification (2026-11-28)
+
+- Release system build and CTest: 113/113 passed, including staged installation and desktop metadata validation. Native Wayland app ID and XWayland class observed under Hyprland 0.57.2 as above.
+- Local source archive built with makepkg; package file list and dependency `qt6-base` inspected, and CTest passed 113/113. Dependency checks were bypassed because Catch2 3 was built in `/tmp`, so this is not a clean-chroot dependency verification. A deliberately incorrect checksum was rejected.
+- Default non-deployed installation retains `bin/Calculator`. Qt deployment with system Arch Qt 6.12.1 fails in Qt's deploy script when setting RPATH on `libqavif6.so`; the identical failure reproduces on unchanged M0. Existing release CI uses Ubuntu 24.04 and Qt 6.8.3; its portable deployment remains to be verified there.
+- Actual menu discovery, physical key, rule behavior, clean Arch chroot and pacman install/upgrade/removal remain manual verification items; no host configuration or installed packages were modified.
