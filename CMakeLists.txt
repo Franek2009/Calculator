@@ -13,6 +13,15 @@ option(CALCULATOR_DEPLOY_QT
     OFF
 )
 
+option(CALCULATOR_SYSTEM_INTEGRATION
+    "Install Linux desktop integration and use the system executable name"
+    OFF
+)
+
+if(CALCULATOR_SYSTEM_INTEGRATION AND (NOT UNIX OR APPLE OR CALCULATOR_DEPLOY_QT))
+    message(FATAL_ERROR "System integration requires Linux and system Qt")
+endif()
+
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
 add_library(CalculatorCore STATIC
@@ -44,15 +53,24 @@ set_target_properties(Calculator PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
+if(CALCULATOR_SYSTEM_INTEGRATION)
+    set_target_properties(Calculator PROPERTIES OUTPUT_NAME franek-calculator)
+    install(FILES packaging/linux/io.github.Franek2009.Calculator.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES packaging/linux/io.github.Franek2009.Calculator.svg
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+endif()
+
 install(TARGETS Calculator
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-install(FILES
-    LICENSE
-    README.md
-    DESTINATION .
-)
+if(CALCULATOR_SYSTEM_INTEGRATION)
+    install(FILES LICENSE README.md
+        DESTINATION ${CMAKE_INSTALL_DOCDIR})
+else()
+    install(FILES LICENSE README.md DESTINATION .)
+endif()
 
 if(CALCULATOR_DEPLOY_QT)
     if(Qt6_VERSION VERSION_LESS 6.5)
@@ -77,6 +95,15 @@ if(CALCULATOR_DEPLOY_QT)
 endif()
 
 if(BUILD_TESTING)
+    if(CALCULATOR_SYSTEM_INTEGRATION)
+        add_test(NAME LinuxInstallIntegration
+            COMMAND ${CMAKE_COMMAND}
+                -DBUILD_DIR=${CMAKE_BINARY_DIR}
+                -DSTAGE_DIR=${CMAKE_BINARY_DIR}/integration-stage
+                -DBINDIR=${CMAKE_INSTALL_BINDIR}
+                -DDATADIR=${CMAKE_INSTALL_DATADIR}
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/InstallTest.cmake)
+    endif()
     find_package(Qt6 REQUIRED COMPONENTS Test)
     find_package(Catch2 3 REQUIRED)
 

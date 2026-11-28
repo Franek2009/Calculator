@@ -120,3 +120,35 @@ The project is complete in its current scope. Version 1.0.0 has been released.
 ## License
 
 This project is licensed under the MIT License. See the `LICENSE` file for details.
+
+## Linux system integration
+
+For a distribution package or staged system installation, configure with
+`-DCALCULATOR_SYSTEM_INTEGRATION=ON -DCALCULATOR_DEPLOY_QT=OFF`. This installs
+`franek-calculator`, the desktop entry and the scalable icon. The default build
+and portable archives retain `Calculator`; no existing `calculator` command is
+modified. System integration uses the system Qt installation.
+
+### Hyprland shortcut and window rule
+
+These are optional manual settings. First inspect `hyprctl binds` for an
+existing `XF86Calculator` assignment and decide whether to replace it; hardware
+may expose a different key. In a Hyprland 0.57 Lua configuration, use:
+
+```lua
+hl.bind("XF86Calculator", hl.dsp.exec_cmd("franek-calculator"))
+hl.window_rule({
+    match = { class = "^(io[.]github[.]Franek2009[.]Calculator|franek-calculator)$" },
+    float = true,
+    center = true,
+})
+```
+
+The first class is the observed native Wayland app ID; the second is the
+observed XWayland class. Check `hyprctl clients` on your system. Older Hyprland
+versions using hyprlang require their own syntax. To undo, remove the entries
+you added and reload your configuration, restoring any binding you chose to
+replace. Existing `~/.local/bin/calculator` and its bindings are untouched.
+See the [Hyprland binds](https://wiki.hypr.land/0.57.0/configuring/core/binds/)
+and [window rules](https://wiki.hypr.land/0.57.0/configuring/core/rules/window-rules/)
+documentation.
