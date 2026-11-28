@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           source_dir="$RUNNER_TEMP/Calculator-Qt-sources-${QT_VERSION}"
-          base_url="https://download.qt.io/official_releases/qt/6.8/${QT_VERSION}/submodules"
+          base_url="https://download.qt.io/archive/qt/6.8/${QT_VERSION}/submodules"
           mkdir -p "$source_dir"
           cd "$source_dir"
 
