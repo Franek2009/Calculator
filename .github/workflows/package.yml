@@ -288,6 +288,38 @@ jobs:
             $env:PATH = $savedPath
           }
 
+      - name: Build Windows installers
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          $packageDir = (Resolve-Path "package/Calculator-windows-x86_64").Path
+          $oldDir = Join-Path $env:RUNNER_TEMP 'old-installer'
+          $newDir = Join-Path $env:RUNNER_TEMP 'new-installer'
+          New-Item -ItemType Directory -Force -Path $oldDir, $newDir | Out-Null
+          $version = '1.1.0'
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { $version = $env:GITHUB_REF_NAME -replace '^v', '' }
+          "INSTALLER_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & $iscc "/DAppVersion=1.0.0" "/DPackageDir=$packageDir" "/O$oldDir" packaging/windows/calculator.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Old installer compilation failed' }
+          & $iscc "/DAppVersion=$version" "/DPackageDir=$packageDir" "/O$newDir" packaging/windows/calculator.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
+
+      - name: Test Windows installer lifecycle
+        shell: pwsh
+        run: |
+          ./tests/integration/TestWindowsInstaller.ps1 `
+            -OldInstaller "$env:RUNNER_TEMP/old-installer/Calculator-windows-x86_64-setup.exe" `
+            -Installer "$env:RUNNER_TEMP/new-installer/Calculator-windows-x86_64-setup.exe" `
+            -ExpectedVersion "$env:INSTALLER_VERSION"
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Calculator-windows-x86_64-setup
+          path: ${{ runner.temp }}/new-installer/Calculator-windows-x86_64-setup.exe
+          if-no-files-found: error
+
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
@@ -315,6 +347,12 @@ jobs:
           name: Calculator-windows-x86_64
           path: release-input/windows
 
+      - name: Download Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: Calculator-windows-x86_64-setup
+          path: release-input/windows-installer
+
       - name: Download Qt corresponding-source artifact
         uses: actions/download-artifact@v4
         with:
@@ -337,6 +375,9 @@ jobs:
             zip -r \
               "$assets_dir/Calculator-${tag}-windows-x86_64.zip" .
           )
+
+          cp release-input/windows-installer/Calculator-windows-x86_64-setup.exe \
+            "$assets_dir/Calculator-${tag}-windows-x86_64-setup.exe"
 
           tar -C release-input/qt-sources -czf \
             "$assets_dir/Calculator-Qt-sources-${QT_VERSION}.tar.gz" .

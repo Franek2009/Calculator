@@ -40,9 +40,9 @@ Acceptance: reproducible documented build procedure and successful package lifec
 
 ## M3 — Windows integration (depends on M0 identity; M1 icon assets)
 
-- [ ] Build per-user Inno Setup installer from staged Qt deployment; stable AppId, Start menu shortcut, icon and uninstall registration.
-- [ ] Define and test upgrade, downgrade, repair/reinstall and removal behavior, including files in use and paths with spaces; preserve portable ZIP.
-- [ ] Include applicable licenses and notices, document unsigned binaries and distribution requirements.
+- [x] Build per-user Inno Setup installer from staged Qt deployment; stable AppId, Start menu shortcut, icon and uninstall registration.
+- [ ] Test lifecycle on Windows: CI exercises upgrade, reinstall, removal, app launch, preserved user files and paths with spaces. Downgrade is not blocked; files-in-use and non-admin interactive behavior remain manual checks. Portable ZIP is retained.
+- [x] Include applicable licenses and notices, document unsigned binaries and distribution requirements.
 
 Acceptance: clean non-admin install, launch, upgrade and uninstall on supported Windows; no user shortcut remapping.
 
@@ -72,7 +72,7 @@ Acceptance: release assets and notes match tested artifacts; publication is a se
 ## Decisions and risks
 
 - Accepted names do not replace the existing `calculator` command. Qt window identity was observed as `io.github.Franek2009.Calculator` on Wayland and `franek-calculator` on XWayland.
-- Inno Setup accepted; decide Windows support baseline and pin tool versions in M3/M5.
+- Inno Setup accepted; CI uses the Windows 2022 runner compiler, and the precise compiler version and Windows support baseline remain to be pinned in M5.
 - Single-instance behavior is deferred beyond v1.1.0. Wayland focus is compositor-controlled.
 - Test on real target desktops and Windows; CI offscreen tests cannot prove physical key handling or focus behavior. Unavailable machines must be reported, not assumed passing.
 - Source checksums require a fixed release tag; handle initial release bootstrap without mutable or unchecked sources.
