@@ -48,17 +48,17 @@ Acceptance: clean non-admin install, launch, upgrade and uninstall on supported 
 
 ## M4 — shortcuts and window management (depends on M1–M3)
 
-- [ ] Document manual assignment and removal for Hyprland, KDE Plasma, GNOME, Xfce and Windows, including conflict checks, limitations and tested versions.
-- [ ] Test Hyprland 0.57.2 floating and centered rule against observed class; document config syntax and reversal.
+- [x] Document manual assignment and removal for Hyprland, KDE Plasma, GNOME, Xfce and Windows, including conflicts, reversal and evidence level. Other desktops remain untested.
+- [x] Test Hyprland 0.57.2 floating and centered rule in an isolated session on a virtual 1920×1080 monitor; document syntax, reversal and small-monitor limitation.
 - [x] Single-instance behavior is deferred beyond v1.1.0.
 
 Acceptance: instructions tested on identified versions, no configuration edited by installer or app; limitations explicitly documented.
 
 ## M5 — CI/CD and distribution (depends on M1–M4)
 
-- [ ] Extend CI for install staging, desktop validation, clean Arch package build and Windows installer lifecycle as practical; keep core/UI tests and existing portable smoke checks.
-- [ ] Create release artifacts and checksums, retain Qt corresponding sources and notices, test clean-host launches and upgrade paths.
-- [ ] Test release workflow without publishing and document manual checks that hosted CI cannot cover.
+- [ ] Confirm CI passes install staging, mandatory desktop validation, disposable Arch container build and package lifecycle, and expanded Windows installer checks; keep core/UI and portable smoke checks.
+- [ ] Verify assembled release artifacts and checksums in CI, retain Qt corresponding sources and notices, and test clean-host launches and upgrade paths.
+- [ ] Verify the non-publishing release assembly workflow in CI and document manual checks that hosted CI cannot cover.
 
 Acceptance: all automated checks pass and remaining platform tests have recorded results; portable outputs stay compatible.
 
@@ -75,7 +75,7 @@ Acceptance: release assets and notes match tested artifacts; publication is a se
 - Inno Setup accepted; CI uses the Windows 2022 runner compiler, and the precise compiler version and Windows support baseline remain to be pinned in M5.
 - Single-instance behavior is deferred beyond v1.1.0. Wayland focus is compositor-controlled.
 - Test on real target desktops and Windows; CI offscreen tests cannot prove physical key handling or focus behavior. Unavailable machines must be reported, not assumed passing.
-- Source checksums require a fixed release tag; handle initial release bootstrap without mutable or unchecked sources.
+- CI creates a source archive directly from the release commit, then generates a separate PKGBUILD containing its SHA-256; the recipe is outside the source archive, avoiding a self-referential checksum. A tag push still publishes; `workflow_dispatch` only assembles artifacts.
 
 ## Windows installer comparison
 
@@ -93,3 +93,21 @@ References: [Inno privilege mode](https://jrsoftware.org/inno-setup/documentatio
 - Local source archive built with makepkg; package file list and dependency `qt6-base` inspected, and CTest passed 113/113. Dependency checks were bypassed because Catch2 3 was built in `/tmp`, so this is not a clean-chroot dependency verification. A deliberately incorrect checksum was rejected.
 - Default non-deployed installation retains `bin/Calculator`. Qt deployment with system Arch Qt 6.12.1 fails in Qt's deploy script when setting RPATH on `libqavif6.so`; the identical failure reproduces on unchanged M0. Existing release CI uses Ubuntu 24.04 and Qt 6.8.3; its portable deployment remains to be verified there.
 - Actual menu discovery, physical key, rule behavior, clean Arch chroot and pacman install/upgrade/removal remain manual verification items; no host configuration or installed packages were modified.
+
+### Release preparation without publication
+
+`Package` builds and checks assets on pull requests and manual dispatch; download
+`Calculator-release-assets` from the run to inspect the exact artifact layout and
+verify `sha256sum -c SHA256SUMS`. Dispatching on a tag does not publish. A **push**
+of `v*` still publishes after all jobs pass: do not push a release tag until M6
+is authorized. On a tag, the source archive is made from that commit, a separate
+PKGBUILD is generated with its checksum and release-asset URL, and both are
+included in the release. The source archive contains the repository's local
+pre-release recipe, not the generated recipe. The generated recipe is never
+committed into the source archive, so no commit hashes its own archive.
+
+Before release manually test Windows 10/11 standard-user installation, upgrade,
+locked-file behavior and uninstall; physical keys and conflict handling in each
+target desktop; Hyprland on real monitors and small displays; clean-host portable
+archives and a release-asset PKGBUILD download. CI and documentation-based
+instructions do not prove these scenarios.
