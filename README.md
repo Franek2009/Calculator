@@ -120,3 +120,60 @@ The project is complete in its current scope. Version 1.0.0 has been released.
 ## License
 
 This project is licensed under the MIT License. See the `LICENSE` file for details.
+
+## Linux system integration
+
+For a distribution package or staged system installation, configure with
+`-DCALCULATOR_SYSTEM_INTEGRATION=ON -DCALCULATOR_DEPLOY_QT=OFF`. This installs
+`franek-calculator`, the desktop entry and the scalable icon. The default build
+and portable archives retain `Calculator`; no existing `calculator` command is
+modified. System integration uses the system Qt installation.
+
+### Arch Linux package (pre-release)
+
+The recipe in `packaging/arch` currently requires a **local source archive**
+whose top-level directory is `Calculator-1.1.0`. It is not yet the final
+release recipe. For example, after committing the intended source tree:
+
+```sh
+mkdir -p /tmp/calculator-pkg
+cp packaging/arch/PKGBUILD /tmp/calculator-pkg/
+git archive --format=tar.gz --prefix=Calculator-1.1.0/ HEAD > /tmp/calculator-pkg/Calculator-1.1.0-local.tar.gz
+cd /tmp/calculator-pkg
+export CALCULATOR_SOURCE_ARCHIVE=Calculator-1.1.0-local.tar.gz
+export CALCULATOR_SOURCE_SHA256=$(sha256sum "$CALCULATOR_SOURCE_ARCHIVE" | cut -d ' ' -f1)
+makepkg -s
+```
+
+For a downloaded archive, independently verify its origin and expected SHA-256
+before supplying that checksum. Computing a checksum from the same untrusted
+archive does not authenticate it. The final release URL and verified checksum
+must be added after tagging. `makepkg -s` may offer to install build dependencies;
+review its prompt. Install or upgrade the resulting main package with
+`sudo pacman -U ./franek-calculator-1.1.0-1-x86_64.pkg.tar.zst` and remove it
+with `sudo pacman -R franek-calculator`. Pacman tracks the installed files;
+these commands do not change keyboard bindings or the separate portable copy.
+
+### Hyprland shortcut and window rule
+
+These are optional manual settings. First inspect `hyprctl binds` for an
+existing `XF86Calculator` assignment and decide whether to replace it; hardware
+may expose a different key. In a Hyprland 0.57 Lua configuration, use:
+
+```lua
+hl.bind("XF86Calculator", hl.dsp.exec_cmd("franek-calculator"))
+hl.window_rule({
+    match = { class = "^(io[.]github[.]Franek2009[.]Calculator|franek-calculator)$" },
+    float = true,
+    center = true,
+})
+```
+
+The first class is the observed native Wayland app ID; the second is the
+observed XWayland class. Check `hyprctl clients` on your system. Older Hyprland
+versions using hyprlang require their own syntax. To undo, remove the entries
+you added and reload your configuration, restoring any binding you chose to
+replace. Existing `~/.local/bin/calculator` and its bindings are untouched.
+See the [Hyprland binds](https://wiki.hypr.land/0.57.0/configuring/core/binds/)
+and [window rules](https://wiki.hypr.land/0.57.0/configuring/core/rules/window-rules/)
+documentation.

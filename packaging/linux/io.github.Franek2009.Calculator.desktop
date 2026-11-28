@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+GenericName=Scientific Calculator
+Comment=Perform scientific calculations
+Exec=franek-calculator
+Icon=io.github.Franek2009.Calculator
+Terminal=false
+Categories=Utility;Calculator;
+StartupWMClass=franek-calculator
