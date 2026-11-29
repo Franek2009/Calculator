@@ -6,7 +6,13 @@
 #include "../core/math/Parser.h"
 
 #include <QByteArray>
+#include <QApplication>
 #include <QButtonGroup>
+#include <QComboBox>
+#include <QDialog>
+#include <QFormLayout>
+#include <QSettings>
+#include <QStyleHints>
 #include <QFontMetrics>
 #include <QFrame>
 #include <QGridLayout>
@@ -43,9 +49,9 @@ namespace CalculatorUI
     {
         constexpr int historyPanelWidth = 280;
         constexpr int historyEntryLimit = 100;
-        constexpr int calculatorMinimumWidth = 600;
+        constexpr int calculatorMinimumWidth = 420;
         constexpr int calculatorMaximumWidth = 960;
-        constexpr int calculatorMinimumHeight = 560;
+        constexpr int calculatorMinimumHeight = 480;
         constexpr int keypadButtonMaximumHeight = 72;
         constexpr int scientificCategoryHeight = 36;
         constexpr int scientificPageHeight = 56;
@@ -94,14 +100,14 @@ namespace CalculatorUI
             {
                 painter->save();
 
-                QColor background = QColor("#10151c");
+                QColor background = option.palette.color(QPalette::Base);
                 if (option.state & QStyle::State_Selected)
                 {
-                    background = QColor("#234d7d");
+                    background = option.palette.color(QPalette::Highlight);
                 }
                 else if (option.state & QStyle::State_MouseOver)
                 {
-                    background = QColor("#202b38");
+                    background = option.palette.color(QPalette::AlternateBase);
                 }
                 painter->fillRect(option.rect, background);
 
@@ -109,7 +115,7 @@ namespace CalculatorUI
                 QFont expressionFont = option.font;
                 expressionFont.setWeight(QFont::Medium);
                 painter->setFont(expressionFont);
-                painter->setPen(QColor("#edf2f8"));
+                painter->setPen(option.palette.color(option.state & QStyle::State_Selected ? QPalette::HighlightedText : QPalette::Text));
                 painter->drawText(
                     content.left(), content.top(), content.width(), 22,
                     Qt::AlignLeft | Qt::AlignVCenter,
@@ -135,13 +141,13 @@ namespace CalculatorUI
                     18
                 );
                 painter->setPen(Qt::NoPen);
-                painter->setBrush(QColor("#27384c"));
+                painter->setBrush(option.palette.color(QPalette::Mid));
                 painter->drawRoundedRect(badgeRect, 6, 6);
-                painter->setPen(QColor("#b9d9ff"));
+                painter->setPen(option.palette.color(option.state & QStyle::State_Selected ? QPalette::HighlightedText : QPalette::Text));
                 painter->drawText(badgeRect, Qt::AlignCenter, mode);
 
                 const int resultWidth = std::max(0, content.width() - badgeWidth - 10);
-                painter->setPen(QColor("#aeb9c7"));
+                painter->setPen(option.palette.color(option.state & QStyle::State_Selected ? QPalette::HighlightedText : QPalette::Text));
                 painter->drawText(
                     content.left(), content.bottom() - 19, resultWidth, 18,
                     Qt::AlignLeft | Qt::AlignVCenter,
@@ -152,112 +158,13 @@ namespace CalculatorUI
                     )
                 );
 
-                painter->setPen(QColor("#27313d"));
+                painter->setPen(option.palette.color(QPalette::Mid));
                 painter->drawLine(option.rect.bottomLeft(), option.rect.bottomRight());
                 painter->restore();
             }
         };
 
-        constexpr auto windowStyle = R"(
-            QMainWindow, QWidget#centralWidget {
-                background-color: #10151c;
-                color: #e7edf5;
-            }
-            QFrame#displayPanel {
-                background-color: #151c24;
-                border: 1px solid #303a47;
-                border-radius: 12px;
-            }
-            QFrame#historyPanel {
-                background-color: #151c24;
-                border-left: 1px solid #303a47;
-            }
-            QLabel#historyTitle {
-                color: #e7edf5;
-                font-size: 18px;
-                font-weight: 600;
-            }
-            QLabel#historyEmptyLabel {
-                color: #7f8b99;
-                font-size: 14px;
-            }
-            QListWidget#historyList {
-                border: 1px solid #303a47;
-                border-radius: 8px;
-                background-color: #10151c;
-                color: #dce5ef;
-                outline: none;
-            }
-            QLineEdit#expressionInput {
-                min-height: 54px;
-                padding: 4px 8px;
-                border: none;
-                background: transparent;
-                color: #f4f7fb;
-                font-size: 24px;
-                selection-background-color: #2469bd;
-            }
-            QLabel#messageLabel {
-                min-height: 24px;
-                padding: 0 8px 4px 8px;
-                color: #bdc8d6;
-                font-size: 14px;
-            }
-            QLabel#messageLabel[messageType="error"] {
-                color: #ff8f94;
-            }
-            QPushButton {
-                min-height: 48px;
-                border: 1px solid #303a47;
-                border-radius: 8px;
-                background-color: #202832;
-                color: #edf2f8;
-                font-size: 16px;
-            }
-            QPushButton:hover {
-                background-color: #293440;
-                border-color: #415064;
-            }
-            QPushButton:pressed {
-                background-color: #18202a;
-            }
-            QPushButton:disabled {
-                background-color: #181f28;
-                border-color: #27313d;
-                color: #66717e;
-            }
-            QPushButton[buttonRole="function"] {
-                background-color: #223044;
-                color: #dcecff;
-            }
-            QPushButton[buttonRole="operator"] {
-                color: #b9d9ff;
-            }
-            QPushButton[buttonRole="clear"] {
-                color: #ffb8bb;
-            }
-            QPushButton[buttonRole="calculate"] {
-                background-color: #1764c0;
-                border-color: #2477d8;
-                color: white;
-                font-weight: 600;
-            }
-            QPushButton[buttonRole="calculate"]:hover {
-                background-color: #2073d2;
-            }
-            QPushButton[buttonRole="mode"] {
-                min-height: 34px;
-                background-color: #181f28;
-                color: #aeb9c7;
-                font-size: 14px;
-            }
-            QPushButton[buttonRole="mode"]:checked {
-                background-color: #1764c0;
-                border-color: #2477d8;
-                color: white;
-                font-weight: 600;
-            }
-        )";
+
     }
 
     CalculatorWindow::CalculatorWindow(QWidget* parent)
@@ -266,8 +173,8 @@ namespace CalculatorUI
     {
         setWindowTitle("Open Calculator");
         setMinimumSize(calculatorMinimumWidth, calculatorMinimumHeight);
-        resize(680, 620);
-        setStyleSheet(windowStyle);
+        resize(480, 560);
+        appearance = Appearance::load();
 
         auto* centralWidget = new QWidget(this);
         centralWidget->setObjectName("centralWidget");
@@ -300,7 +207,13 @@ namespace CalculatorUI
         messageLabel->setObjectName("messageLabel");
         messageLabel->setProperty("messageType", "none");
 
+        resultDisplay = new QLineEdit(displayPanel);
+        resultDisplay->setObjectName("resultDisplay");
+        resultDisplay->setReadOnly(true);
+        resultDisplay->setAlignment(Qt::AlignRight);
+        resultDisplay->setPlaceholderText("0");
         displayLayout->addWidget(expressionInput);
+        displayLayout->addWidget(resultDisplay);
         displayLayout->addWidget(messageLabel);
 
         auto* modeLayout = new QHBoxLayout;
@@ -335,6 +248,9 @@ namespace CalculatorUI
         modeLayout->addWidget(basicModeButton);
         modeLayout->addWidget(functionsModeButton);
         modeLayout->addWidget(historyButton);
+        auto* appearanceButton = createKeyButton("Appearance", "appearanceButton", "mode", centralWidget);
+        modeLayout->addWidget(appearanceButton);
+        connect(appearanceButton, &QPushButton::clicked, this, [this]() { showAppearance(); });
         modeLayout->addStretch();
         modeLayout->addWidget(radiansButton);
         modeLayout->addWidget(degreesButton);
@@ -433,8 +349,75 @@ namespace CalculatorUI
                     }
                 });
 
+        applyAppearance();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+        connect(qApp->styleHints(), &QStyleHints::colorSchemeChanged, this, [this]() {
+            if (appearance.mode == "system") applyAppearance();
+        });
+#else
+        connect(qApp, &QApplication::paletteChanged, this, [this]() {
+            if (appearance.mode == "system") applyAppearance();
+        });
+#endif
         updateHistoryState();
         updateAnswerTooltips();
+        expressionInput->setFocus();
+    }
+
+    void CalculatorWindow::applyAppearance()
+    {
+        setStyleSheet(appearance.styleSheet());
+        QPalette palette = historyList->palette();
+        const bool dark = appearance.dark();
+        palette.setColor(QPalette::Base, QColor(dark ? "#2A2D2A" : "#ECECE6"));
+        palette.setColor(QPalette::AlternateBase, QColor(dark ? "#414441" : "#DADDD6"));
+        palette.setColor(QPalette::Text, QColor(dark ? "#F4F4F0" : "#171717"));
+        palette.setColor(QPalette::Mid, QColor(dark ? "#595D59" : "#C2C5BD"));
+        palette.setColor(QPalette::Highlight, QColor("#3B4742"));
+        palette.setColor(QPalette::HighlightedText, Qt::white);
+        historyList->setPalette(palette);
+        historyList->viewport()->update();
+    }
+
+    void CalculatorWindow::showAppearance()
+    {
+        QDialog dialog(this);
+        dialog.setWindowTitle("Appearance");
+        auto* layout = new QVBoxLayout(&dialog);
+        auto* form = new QFormLayout;
+        auto* mode = new QComboBox(&dialog);
+        mode->setObjectName("appearanceMode");
+        mode->addItem("Light", "light"); mode->addItem("Dark", "dark"); mode->addItem("System", "system");
+        mode->setCurrentIndex(mode->findData(appearance.mode));
+        auto* colors = new QComboBox(&dialog);
+        colors->setObjectName("appearancePalette");
+        const QList<std::tuple<QString, QString, QString>> choices{
+            {"Braun Classic", "braun", "#C56627"}, {"Forest Green", "forest", "#15803D"},
+            {"Ocean Blue", "ocean", "#2563EB"}, {"Graphite", "graphite", "#666666"},
+            {"Royal Purple", "royal", "#7C3AED"}, {"Burgundy", "burgundy", "#A23B46"}};
+        for (const auto& [label, id, color] : choices) {
+            QPixmap swatch(18, 18); swatch.fill(QColor(color));
+            colors->addItem(QIcon(swatch), label, id);
+        }
+        colors->setCurrentIndex(colors->findData(appearance.palette));
+        form->addRow("Theme", mode); form->addRow("Color palette", colors);
+        layout->addLayout(form);
+        auto* reset = new QPushButton("Restore defaults", &dialog);
+        reset->setObjectName("appearanceReset");
+        auto* close = new QPushButton("Close", &dialog);
+        layout->addWidget(reset); layout->addWidget(close);
+        auto update = [this, mode, colors]() {
+            appearance.mode = mode->currentData().toString();
+            appearance.palette = colors->currentData().toString();
+            appearance.save(); applyAppearance();
+        };
+        connect(mode, &QComboBox::currentIndexChanged, &dialog, update);
+        connect(colors, &QComboBox::currentIndexChanged, &dialog, update);
+        connect(reset, &QPushButton::clicked, &dialog, [mode, colors]() {
+            mode->setCurrentIndex(mode->findData("system")); colors->setCurrentIndex(colors->findData("braun"));
+        });
+        connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
+        dialog.exec();
         expressionInput->setFocus();
     }
 
@@ -478,6 +461,8 @@ namespace CalculatorUI
 
     void CalculatorWindow::clearMessage()
     {
+        resultDisplay->clear();
+        resultDisplay->setPlaceholderText({});
         setMessage({}, "none");
     }
 
@@ -726,6 +711,18 @@ namespace CalculatorUI
     void CalculatorWindow::setMessage(const QString& message, const QString& type)
     {
         messageLabel->setText(message);
+        if (type == "result") {
+            resultDisplay->setPlaceholderText("0");
+            resultDisplay->setText(message.startsWith("Result: ") ? message.mid(8) : message);
+            resultDisplay->setCursorPosition(resultDisplay->text().size());
+            messageLabel->hide();
+        } else if (type == "error") {
+            resultDisplay->clear();
+            resultDisplay->setPlaceholderText({});
+            messageLabel->show();
+        } else {
+            messageLabel->hide();
+        }
         messageLabel->setToolTip(message);
         messageLabel->setProperty("messageType", type);
         messageLabel->style()->unpolish(messageLabel);
@@ -740,7 +737,7 @@ namespace CalculatorUI
         auto* button = new QPushButton(label, parent);
         button->setObjectName(objectName);
         button->setProperty("buttonRole", role);
-        button->setFocusPolicy(Qt::NoFocus);
+        button->setFocusPolicy(Qt::TabFocus);
         button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
         button->setMaximumHeight(keypadButtonMaximumHeight);
         return button;
@@ -753,7 +750,6 @@ namespace CalculatorUI
         auto* grid = new QGridLayout(keypad);
         grid->setContentsMargins(0, 0, 0, 0);
         grid->setSpacing(8);
-        grid->setAlignment(Qt::AlignTop);
 
         const auto addInsertButton = [this, keypad, grid](const QString& label,
                                                           const QString& text,
@@ -772,23 +768,25 @@ namespace CalculatorUI
         addInsertButton("7", "7", "keypad7Button", "digit", 0, 0);
         addInsertButton("8", "8", "keypad8Button", "digit", 0, 1);
         addInsertButton("9", "9", "keypad9Button", "digit", 0, 2);
-        addInsertButton("/", "/", "divideButton", "operator", 0, 3);
+        addInsertButton(QStringLiteral("÷"), "/", "divideButton", "operator", 0, 3);
 
-        auto* backspaceButton = createKeyButton("Backspace", "backspaceButton",
+        auto* backspaceButton = createKeyButton(QStringLiteral("⌫"), "backspaceButton",
                                                 "operator", keypad);
+        backspaceButton->setToolTip("Backspace");
+        backspaceButton->setAccessibleName("Backspace");
         connect(backspaceButton, &QPushButton::clicked, this, [this]() { backspace(); });
         grid->addWidget(backspaceButton, 0, 4);
 
         addInsertButton("4", "4", "keypad4Button", "digit", 1, 0);
         addInsertButton("5", "5", "keypad5Button", "digit", 1, 1);
         addInsertButton("6", "6", "keypad6Button", "digit", 1, 2);
-        addInsertButton("*", "*", "multiplyButton", "operator", 1, 3);
+        addInsertButton(QStringLiteral("×"), "*", "multiplyButton", "operator", 1, 3);
         addInsertButton("(", "(", "leftParenthesisButton", "operator", 1, 4);
 
         addInsertButton("1", "1", "keypad1Button", "digit", 2, 0);
         addInsertButton("2", "2", "keypad2Button", "digit", 2, 1);
         addInsertButton("3", "3", "keypad3Button", "digit", 2, 2);
-        addInsertButton("-", "-", "subtractButton", "operator", 2, 3);
+        addInsertButton(QStringLiteral("−"), "-", "subtractButton", "operator", 2, 3);
         addInsertButton(")", ")", "rightParenthesisButton", "operator", 2, 4);
 
         addInsertButton("0", "0", "keypad0Button", "digit", 3, 0);

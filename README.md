@@ -7,7 +7,12 @@ Windows. Built with C++20 and Qt 6 Widgets, it offers a keyboard-friendly
 interface and a small, testable expression engine. The project welcomes bug
 reports, documentation improvements, tests, and code contributions.
 
-![Open Calculator screenshot](docs/screenshot.png)
+![Open Calculator — light basic view](docs/screenshots/basic-light.png)
+
+[Dark basic](docs/screenshots/basic-dark.png) · [Scientific light](docs/screenshots/scientific-light.png) ·
+[Scientific dark](docs/screenshots/scientific-dark.png) · [History](docs/screenshots/history-light.png) ·
+[Appearance](docs/screenshots/appearance-light.png) · [All 12 palettes](docs/screenshots/palettes.png) ·
+[Scientific view with history](docs/screenshots/scientific-history-dark.png)
 
 ## Features
 
@@ -23,6 +28,12 @@ write `2*pi`, not `2pi`. Percentage means division by 100: `200+10%` is `200.1`.
 ## Architecture
 
 Expressions flow through a Qt-independent `Lexer → Parser → AST → Evaluator` pipeline. The Qt Widgets interface manages the current session, history and `Ans`.
+
+## Appearance
+
+Use **Appearance** to select Light, Dark or System and one of six color palettes.
+Changes apply immediately and are saved for the current user. Restore defaults
+returns to System and Braun Classic. Calculation history remains session-only.
 
 ## Keyboard shortcuts
 

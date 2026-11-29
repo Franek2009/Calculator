@@ -1,4 +1,13 @@
+#include <QApplication>
+#include <QProcess>
+#include <QStyleHints>
+#include <QComboBox>
+#include <QDialog>
+#include <QTimer>
 #include <QIcon>
+#include <QSettings>
+#include <QTemporaryDir>
+#include "../src/ui/Appearance.h"
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -15,7 +24,18 @@ class CalculatorWindowTests : public QObject
 {
     Q_OBJECT
 
+private:
+    QTemporaryDir settingsDir;
 private slots:
+    void initTestCase();
+    void appearanceVariantsAndPersistence();
+    void appearanceChangesPreserveSession();
+    void resultDisplayIsInvalidated();
+    void appearanceSurvivesProcessRestart();
+    void systemThemeChangeUpdatesWindow();
+    void keyboardTabNavigation();
+    void compactScientificHistoryLayout();
+    void operatorLabelsKeepParserSyntax();
     void brandingResourcesAreAvailable();
     void acceptsACompleteExpressionFromThePhysicalKeyboard();
     void insertsDigitsAndOperatorsWithButtons();
@@ -59,6 +79,169 @@ namespace
         window.show();
         QTest::qWait(10);
     }
+}
+
+void CalculatorWindowTests::initTestCase()
+{
+    QVERIFY(settingsDir.isValid());
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDir.path());
+}
+
+void CalculatorWindowTests::appearanceVariantsAndPersistence()
+{
+    const QStringList palettes{"braun", "forest", "ocean", "graphite", "royal", "burgundy"};
+    for (const auto& mode : {QString("light"), QString("dark")}) {
+        for (const auto& palette : palettes) {
+            CalculatorUI::Appearance a; a.mode = mode; a.palette = palette; a.save();
+            const auto restored = CalculatorUI::Appearance::load();
+            QCOMPARE(restored.mode, mode); QCOMPARE(restored.palette, palette);
+            QCOMPARE(restored.dark(), mode == "dark");
+            QVERIFY(restored.styleSheet().contains(restored.accent().name()));
+        }
+    }
+    QSettings settings(QSettings::IniFormat, QSettings::UserScope, "Franek2009", "OpenCalculator");
+    settings.setValue("appearance/mode", "invalid");
+    settings.setValue("appearance/palette", "invalid");
+    const auto fallback = CalculatorUI::Appearance::load();
+    QCOMPARE(fallback.mode, QString("system"));
+    QCOMPARE(fallback.palette, QString("braun"));
+    settings.clear();
+}
+
+void CalculatorWindowTests::appearanceChangesPreserveSession()
+{
+    QSettings settings(QSettings::IniFormat, QSettings::UserScope, "Franek2009", "OpenCalculator");
+    settings.clear();
+    CalculatorUI::CalculatorWindow window;
+    showWindow(window);
+    auto* input = window.findChild<QLineEdit*>("expressionInput");
+    auto* result = window.findChild<QLineEdit*>("resultDisplay");
+    auto* history = window.findChild<QListWidget*>("historyList");
+    auto* button = window.findChild<QPushButton*>("appearanceButton");
+    QVERIFY(input && result && history && button);
+    input->setText("2+3"); QTest::keyClick(input, Qt::Key_Return);
+    QCOMPARE(result->text(), QString("5")); QCOMPARE(history->count(), 1);
+    const QStringList palettes{"braun", "forest", "ocean", "graphite", "royal", "burgundy"};
+    for (const auto& mode : {QString("light"), QString("dark")}) {
+        for (const auto& palette : palettes) {
+            QTimer::singleShot(0, [&]() {
+                auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                auto* modes = dialog->findChild<QComboBox*>("appearanceMode");
+                auto* colors = dialog->findChild<QComboBox*>("appearancePalette");
+                QVERIFY(modes && colors);
+                modes->setCurrentIndex(modes->findData(mode));
+                colors->setCurrentIndex(colors->findData(palette));
+                dialog->accept();
+            });
+            QTest::mouseClick(button, Qt::LeftButton);
+            QCOMPARE(input->text(), QString("2+3")); QCOMPARE(result->text(), QString("5"));
+            QCOMPARE(history->count(), 1);
+            QCOMPARE(CalculatorUI::Appearance::load().mode, mode);
+            QCOMPARE(CalculatorUI::Appearance::load().palette, palette);
+        }
+    }
+    input->setText("Ans+1"); QTest::keyClick(input, Qt::Key_Return);
+    QCOMPARE(result->text(), QString("6"));
+    settings.clear();
+}
+
+void CalculatorWindowTests::resultDisplayIsInvalidated()
+{
+    CalculatorUI::CalculatorWindow window;
+    showWindow(window);
+    auto* input = window.findChild<QLineEdit*>("expressionInput");
+    auto* result = window.findChild<QLineEdit*>("resultDisplay");
+    auto* history = window.findChild<QListWidget*>("historyList");
+    QVERIFY(input && result && history);
+    const auto calculate = [&]() { input->setText("2+3"); QTest::keyClick(input, Qt::Key_Return); QCOMPARE(result->text(), QString("5")); };
+    calculate(); input->setText("6"); QVERIFY(result->text().isEmpty()); QVERIFY(result->placeholderText().isEmpty());
+    calculate(); QTest::mouseClick(window.findChild<QPushButton*>("clearButton"), Qt::LeftButton); QVERIFY(result->text().isEmpty());
+    calculate(); QTest::keyClick(input, Qt::Key_Escape); QVERIFY(result->text().isEmpty());
+    calculate(); QTest::keyClick(input, Qt::Key_L, Qt::ControlModifier); QVERIFY(result->text().isEmpty());
+    calculate(); QTest::mouseClick(window.findChild<QPushButton*>("degreesButton"), Qt::LeftButton); QVERIFY(result->text().isEmpty());
+    calculate(); QTest::mouseClick(window.findChild<QPushButton*>("radiansButton"), Qt::LeftButton); QVERIFY(result->text().isEmpty());
+    input->setText("1/0"); QTest::keyClick(input, Qt::Key_Return); QVERIFY(result->text().isEmpty());
+    input->clear(); QVERIFY(result->text().isEmpty()); QVERIFY(result->placeholderText().isEmpty()); QVERIFY(window.findChild<QLabel*>("messageLabel")->text().isEmpty());
+    QVERIFY(history->count() >= 6);
+    input->setText("Ans+1"); QTest::keyClick(input, Qt::Key_Return); QCOMPARE(result->text(), QString("6"));
+}
+
+void CalculatorWindowTests::appearanceSurvivesProcessRestart()
+{
+    QTemporaryDir dir; QVERIFY(dir.isValid());
+    const QString probe = QCoreApplication::applicationDirPath() + "/AppearanceProbe";
+    QProcess writer; writer.start(probe, {dir.path(), "write"});
+    QVERIFY(writer.waitForFinished(10000)); QCOMPARE(writer.exitCode(), 0);
+    QProcess reader; reader.start(probe, {dir.path(), "read"});
+    QVERIFY(reader.waitForFinished(10000)); QCOMPARE(reader.exitCode(), 0);
+    QCOMPARE(reader.readAllStandardOutput(), QByteArray("dark:forest"));
+}
+
+void CalculatorWindowTests::systemThemeChangeUpdatesWindow()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    QSettings settings(QSettings::IniFormat, QSettings::UserScope, "Franek2009", "OpenCalculator");
+    settings.clear();
+    auto* hints = QGuiApplication::styleHints();
+    const auto original = hints->colorScheme();
+    hints->setColorScheme(Qt::ColorScheme::Light);
+    CalculatorUI::CalculatorWindow window; showWindow(window);
+    const QString before = window.styleSheet();
+    hints->setColorScheme(Qt::ColorScheme::Dark);
+    QCoreApplication::processEvents();
+    if (hints->colorScheme() != Qt::ColorScheme::Dark) {
+        window.setStyleSheet({});
+        const bool invoked = QMetaObject::invokeMethod(hints, "colorSchemeChanged", Qt::DirectConnection,
+                                                        Q_ARG(Qt::ColorScheme, hints->colorScheme()));
+        QVERIFY(invoked); QVERIFY(!window.styleSheet().isEmpty());
+        hints->setColorScheme(original); settings.clear();
+        QSKIP("Signal handling passed; platform does not support actual scheme override");
+    }
+    QVERIFY(window.styleSheet() != before);
+    hints->setColorScheme(original); settings.clear();
+#else
+    QSKIP("Qt versions before 6.8 do not expose a color-scheme setter");
+#endif
+}
+
+void CalculatorWindowTests::keyboardTabNavigation()
+{
+    CalculatorUI::CalculatorWindow window; showWindow(window);
+    auto* input = window.findChild<QLineEdit*>("expressionInput");
+    QVERIFY(input); input->setFocus(); QCOMPARE(QApplication::focusWidget(), input);
+    QTest::keyClick(input, Qt::Key_Tab); QVERIFY(QApplication::focusWidget() != input);
+    QTest::keyClick(QApplication::focusWidget(), Qt::Key_Backtab, Qt::ShiftModifier);
+    QCOMPARE(QApplication::focusWidget(), input);
+}
+
+void CalculatorWindowTests::compactScientificHistoryLayout()
+{
+    CalculatorUI::CalculatorWindow window; window.resize(420, 480); showWindow(window);
+    QTest::mouseClick(window.findChild<QPushButton*>("functionsModeButton"), Qt::LeftButton);
+    QTest::mouseClick(window.findChild<QPushButton*>("historyButton"), Qt::LeftButton);
+    QCoreApplication::processEvents();
+    for (const auto& name : {"expressionInput", "resultDisplay", "calculateButton", "clearHistoryButton"}) {
+        auto* widget = window.findChild<QWidget*>(name); QVERIFY(widget); QVERIFY(widget->isVisible());
+        const QRect actual(widget->mapTo(&window, QPoint(0, 0)), widget->size());
+        QVERIFY2(window.rect().contains(actual), name);
+    }
+}
+
+void CalculatorWindowTests::operatorLabelsKeepParserSyntax()
+{
+    CalculatorUI::CalculatorWindow window; showWindow(window);
+    auto* input = window.findChild<QLineEdit*>("expressionInput");
+    auto* divide = window.findChild<QPushButton*>("divideButton");
+    auto* multiply = window.findChild<QPushButton*>("multiplyButton");
+    auto* subtract = window.findChild<QPushButton*>("subtractButton");
+    auto* backspace = window.findChild<QPushButton*>("backspaceButton");
+    QVERIFY(input && divide && multiply && subtract && backspace);
+    QCOMPARE(divide->text(), QStringLiteral("÷")); QCOMPARE(multiply->text(), QStringLiteral("×"));
+    QCOMPARE(subtract->text(), QStringLiteral("−"));
+    QCOMPARE(backspace->accessibleName(), QString("Backspace")); QVERIFY(!backspace->toolTip().isEmpty());
+    divide->click(); multiply->click(); subtract->click(); QCOMPARE(input->text(), QString("/*-"));
 }
 
 void CalculatorWindowTests::brandingResourcesAreAvailable()
@@ -931,13 +1114,13 @@ void CalculatorWindowTests::historyAdjustsMinimumWidthWithoutResizeDrift()
     QVERIFY(input);
     QVERIFY(historyButton);
     QVERIFY(basicButton);
-    QCOMPARE(window.minimumWidth(), 600);
+    QCOMPARE(window.minimumWidth(), 420);
 
     const int closedWidth = window.width();
     QTest::mouseClick(historyButton, Qt::LeftButton);
-    QCOMPARE(window.minimumWidth(), 880);
+    QCOMPARE(window.minimumWidth(), 700);
     QTest::mouseClick(historyButton, Qt::LeftButton);
-    QCOMPARE(window.minimumWidth(), 600);
+    QCOMPARE(window.minimumWidth(), 420);
     QCOMPARE(window.width(), closedWidth);
 
     window.resize(1400, 900);
@@ -1077,10 +1260,10 @@ void CalculatorWindowTests::scientificCategoriesSwitchWithoutChangingInputOrGeom
     QVERIFY(logsPage);
     QVERIFY(powersPage);
     QVERIFY(morePage);
-    QCOMPARE(trig->focusPolicy(), Qt::NoFocus);
-    QCOMPARE(logs->focusPolicy(), Qt::NoFocus);
-    QCOMPARE(powers->focusPolicy(), Qt::NoFocus);
-    QCOMPARE(more->focusPolicy(), Qt::NoFocus);
+    QCOMPARE(trig->focusPolicy(), Qt::TabFocus);
+    QCOMPARE(logs->focusPolicy(), Qt::TabFocus);
+    QCOMPARE(powers->focusPolicy(), Qt::TabFocus);
+    QCOMPARE(more->focusPolicy(), Qt::TabFocus);
     QVERIFY(trig->isChecked());
     QCOMPARE(stack->currentIndex(), 0);
 

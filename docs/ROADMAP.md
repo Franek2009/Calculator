@@ -15,7 +15,10 @@
   release tag before release authorization.
 - [ ] M5.5: confirm rebranding checks, desktop/menu icons and Windows installer
   on real systems, and review attribution and versioned artifacts.
+- [ ] M5.6: review refreshed Qt Widgets interface and verify appearance/accessibility on Windows and Linux.
 - [ ] M6: approve release, create tag and publish after all manual checks.
+
+Light/dark/system and six palette choices are saved using QSettings; history remains session-only.
 
 Single-instance mode, automatic shortcut configuration and mathematical features
 are outside v1.1.0. Existing `~/.local/bin/calculator` is never modified.

@@ -11,9 +11,10 @@ an alternative. Repeated presses currently open multiple windows.
 
 Practical evidence on Hyprland 0.57.2: native Wayland app ID is
 `io.github.Franek2009.OpenCalculator`; XWayland class is `OpenCalculator`.
-The same Lua rule structure was tested before rebranding in an isolated nested session on a virtual
-1920×1080 monitor at scale 1: the 680×620 floating window was centered. On a
-smaller logical monitor the window may not fit; verify the result on your setup.
+The Lua rule below was verified in an isolated Hyprland 0.57.2 session on a virtual
+1920×1080 monitor at scale 1: the refreshed 480×560 floating window was centered.
+The minimum is 420×480. On a smaller logical monitor or with the scientific
+shelf open, the window may need more space; verify the result on your setup.
 The physical binding with the earlier executable name was previously tested by the project user on Hyprland
 0.57.2; it was not retested during this change.
 
@@ -24,7 +25,7 @@ window class. If the key is free, add this to your Lua configuration:
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("open-calculator"))
 hl.window_rule({
     match = { class = "^(io[.]github[.]Franek2009[.]OpenCalculator|OpenCalculator)$" },
-    float = true, center = true, size = { 680, 620 },
+    float = true, center = true, size = { 480, 560 },
 })
 ```
 

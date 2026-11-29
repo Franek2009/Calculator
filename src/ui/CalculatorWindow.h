@@ -5,6 +5,7 @@
 #include <optional>
 
 #include <QMainWindow>
+#include "Appearance.h"
 
 class QLabel;
 class QLineEdit;
@@ -30,6 +31,8 @@ namespace CalculatorUI
         explicit CalculatorWindow(QWidget* parent = nullptr);
 
     private:
+        void showAppearance();
+        void applyAppearance();
         void calculateExpression();
         void clearExpression();
         void clearMessage();
@@ -65,6 +68,8 @@ namespace CalculatorUI
 
         QLineEdit* expressionInput;
         QLabel* messageLabel;
+        QLineEdit* resultDisplay;
+        Appearance appearance;
         QWidget* scientificShelf;
         QStackedWidget* scientificStack;
         QPushButton* basicModeButton;
