@@ -144,6 +144,9 @@ if(BUILD_TESTING)
     include(Catch)
     catch_discover_tests(CalculatorTests)
 
+    add_executable(AppearanceProbe tests/AppearanceProbe.cpp)
+    target_link_libraries(AppearanceProbe PRIVATE CalculatorUi Qt6::Widgets)
+
     add_executable(UiScreenshots tests/UiScreenshots.cpp)
     target_link_libraries(UiScreenshots PRIVATE CalculatorUi Qt6::Widgets)
 
@@ -151,6 +154,8 @@ if(BUILD_TESTING)
         tests/CalculatorWindowTests.cpp
         packaging/linux/icons/branding.qrc
     )
+
+    add_dependencies(CalculatorUiTests AppearanceProbe)
 
     target_link_libraries(CalculatorUiTests
         PRIVATE

@@ -58,27 +58,27 @@ QString Appearance::styleSheet() const {
         QMainWindow, QWidget#centralWidget, QDialog { background: %1; color: %2; }
         QDialog QLabel { color: %2; }
         QComboBox { background: %4; color: %2; border: 1px solid %7; padding: 5px; }
-        QComboBox QAbstractItemView { background: %4; color: %2; selection-background-color: %7; }
+        QComboBox QAbstractItemView { background: %4; color: %2; selection-background-color: %7; selection-color: %13; }
         QFrame#displayPanel { background: %3; border: 0; border-radius: 5px; }
         QFrame#historyPanel { background: %4; border-left: 1px solid %5; }
         QLabel#historyTitle { color: %2; font-size: 17px; font-weight: 600; }
         QLabel#historyEmptyLabel { color: %2; }
         QListWidget#historyList { background: %4; color: %2; border: 0; outline: none; }
-        QLineEdit#expressionInput, QLineEdit#resultDisplay { background: transparent; color: %6; border: 0; padding: 4px; selection-background-color: %7; }
+        QLineEdit#expressionInput, QLineEdit#resultDisplay { background: transparent; color: %6; border: 0; padding: 4px; selection-background-color: #344840; selection-color: #FFFFFF; }
         QLineEdit#expressionInput { min-height: 34px; font-size: 16px; }
         QLineEdit#expressionInput:focus { border-bottom: 2px solid %7; }
-        QLineEdit#resultDisplay { min-height: 44px; font-size: 30px; font-weight: 600; }
+        QLineEdit#resultDisplay { min-height: 44px; font-size: 34px; font-weight: 600; }
         QLabel#messageLabel { color: %6; font-size: 13px; }
         QLabel#messageLabel[messageType="error"] { color: %8; font-weight: 600; }
-        QPushButton { min-height: 38px; border: 1px solid %9; border-radius: 4px; background: %9; color: white; font-size: 15px; }
+        QPushButton { min-height: 38px; border: 1px solid %9; border-radius: 4px; background: %9; color: white; font-size: 18px; }
         QPushButton:hover { background: %10; border-color: %10; }
         QPushButton:pressed { background: %11; }
         QPushButton:focus { border: 2px solid %7; }
         QPushButton:disabled { background: %4; color: %12; border-color: %4; }
         QPushButton[buttonRole="mode"] { min-height: 30px; background: %4; color: %2; border-color: %4; font-size: 13px; }
         QPushButton[buttonRole="mode"]:hover { border-color: %7; }
-        QPushButton[buttonRole="mode"]:checked { background: %7; color: %13; border-color: %7; }
-        QPushButton[buttonRole="mode"]:checked:focus { border: 2px solid %13; }
+        QPushButton[buttonRole="mode"]:checked { background: %14; color: %15; border-color: %14; }
+        QPushButton[buttonRole="mode"]:checked:focus { border: 2px solid %7; }
         QPushButton[buttonRole="calculate"] { background: %7; border-color: %7; color: %13; font-weight: 600; }
         QPushButton[buttonRole="calculate"]:hover { border: 2px solid %13; }
         QPushButton[buttonRole="calculate"]:pressed { background: %11; color: white; }
@@ -86,6 +86,7 @@ QString Appearance::styleSheet() const {
     )").arg(background.name()).arg(text.name()).arg(tinted.name()).arg(surface.name())
        .arg(a.name()).arg(displayText.name()).arg(a.name()).arg(d ? "#FFB4AB" : "#8B1C1C")
        .arg(button.name()).arg(button.lighter(125).name()).arg(button.darker(125).name())
-       .arg(d ? "#A8ADA8" : "#666666").arg(onAccent);
+       .arg(d ? "#A8ADA8" : "#666666").arg(onAccent)
+       .arg(d ? "#E3E6DF" : "#303630").arg(d ? "#171717" : "#FFFFFF");
 }
 }

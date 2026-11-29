@@ -373,7 +373,7 @@ namespace CalculatorUI
         palette.setColor(QPalette::AlternateBase, QColor(dark ? "#414441" : "#DADDD6"));
         palette.setColor(QPalette::Text, QColor(dark ? "#F4F4F0" : "#171717"));
         palette.setColor(QPalette::Mid, QColor(dark ? "#595D59" : "#C2C5BD"));
-        palette.setColor(QPalette::Highlight, appearance.accent().darker(180));
+        palette.setColor(QPalette::Highlight, QColor("#3B4742"));
         palette.setColor(QPalette::HighlightedText, Qt::white);
         historyList->setPalette(palette);
         historyList->viewport()->update();
@@ -461,6 +461,8 @@ namespace CalculatorUI
 
     void CalculatorWindow::clearMessage()
     {
+        resultDisplay->clear();
+        resultDisplay->setPlaceholderText({});
         setMessage({}, "none");
     }
 
@@ -748,7 +750,6 @@ namespace CalculatorUI
         auto* grid = new QGridLayout(keypad);
         grid->setContentsMargins(0, 0, 0, 0);
         grid->setSpacing(8);
-        grid->setAlignment(Qt::AlignTop);
 
         const auto addInsertButton = [this, keypad, grid](const QString& label,
                                                           const QString& text,
@@ -767,23 +768,25 @@ namespace CalculatorUI
         addInsertButton("7", "7", "keypad7Button", "digit", 0, 0);
         addInsertButton("8", "8", "keypad8Button", "digit", 0, 1);
         addInsertButton("9", "9", "keypad9Button", "digit", 0, 2);
-        addInsertButton("/", "/", "divideButton", "operator", 0, 3);
+        addInsertButton(QStringLiteral("÷"), "/", "divideButton", "operator", 0, 3);
 
-        auto* backspaceButton = createKeyButton("Backspace", "backspaceButton",
+        auto* backspaceButton = createKeyButton(QStringLiteral("⌫"), "backspaceButton",
                                                 "operator", keypad);
+        backspaceButton->setToolTip("Backspace");
+        backspaceButton->setAccessibleName("Backspace");
         connect(backspaceButton, &QPushButton::clicked, this, [this]() { backspace(); });
         grid->addWidget(backspaceButton, 0, 4);
 
         addInsertButton("4", "4", "keypad4Button", "digit", 1, 0);
         addInsertButton("5", "5", "keypad5Button", "digit", 1, 1);
         addInsertButton("6", "6", "keypad6Button", "digit", 1, 2);
-        addInsertButton("*", "*", "multiplyButton", "operator", 1, 3);
+        addInsertButton(QStringLiteral("×"), "*", "multiplyButton", "operator", 1, 3);
         addInsertButton("(", "(", "leftParenthesisButton", "operator", 1, 4);
 
         addInsertButton("1", "1", "keypad1Button", "digit", 2, 0);
         addInsertButton("2", "2", "keypad2Button", "digit", 2, 1);
         addInsertButton("3", "3", "keypad3Button", "digit", 2, 2);
-        addInsertButton("-", "-", "subtractButton", "operator", 2, 3);
+        addInsertButton(QStringLiteral("−"), "-", "subtractButton", "operator", 2, 3);
         addInsertButton(")", ")", "rightParenthesisButton", "operator", 2, 4);
 
         addInsertButton("0", "0", "keypad0Button", "digit", 3, 0);

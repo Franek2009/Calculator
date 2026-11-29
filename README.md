@@ -11,7 +11,8 @@ reports, documentation improvements, tests, and code contributions.
 
 [Dark basic](docs/screenshots/basic-dark.png) · [Scientific light](docs/screenshots/scientific-light.png) ·
 [Scientific dark](docs/screenshots/scientific-dark.png) · [History](docs/screenshots/history-light.png) ·
-[Appearance](docs/screenshots/appearance-light.png)
+[Appearance](docs/screenshots/appearance-light.png) · [All 12 palettes](docs/screenshots/palettes.png) ·
+[Scientific view with history](docs/screenshots/scientific-history-dark.png)
 
 ## Features
 

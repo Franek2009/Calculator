@@ -19,16 +19,24 @@ int main(int argc, char** argv)
     QDir out(QString::fromLocal8Bit(argv[1]));
     if (!out.exists() && !QDir().mkpath(out.path())) return 3;
     for (const auto& mode : {QString("light"), QString("dark")}) {
+        for (const auto& palette : {QString("braun"), QString("forest"), QString("ocean"), QString("graphite"), QString("royal"), QString("burgundy")}) {
+            CalculatorUI::Appearance variant; variant.mode = mode; variant.palette = palette; variant.save();
+            CalculatorUI::CalculatorWindow w; w.resize(480, 560); w.show(); app.processEvents();
+            auto* input = w.findChild<QLineEdit*>("expressionInput");
+            input->setText("12*3"); w.findChild<QPushButton*>("calculateButton")->click();
+            app.processEvents();
+            if (!w.grab().save(out.filePath("palette-" + mode + "-" + palette + ".png"))) return 5;
+        }
         CalculatorUI::Appearance a; a.mode = mode; a.palette = "braun"; a.save();
-        for (const auto& view : {QString("basic"), QString("scientific"), QString("history"), QString("error"), QString("appearance")}) {
+        for (const auto& view : {QString("basic"), QString("scientific"), QString("history"), QString("error"), QString("appearance"), QString("scientific-history")}) {
             CalculatorUI::CalculatorWindow w;
-            w.resize(480, view == "scientific" ? 650 : 560);
+            w.resize(480, view.startsWith("scientific") ? 650 : 560);
             w.show(); app.processEvents();
             auto* input = w.findChild<QLineEdit*>("expressionInput");
             input->setText("sin(pi/2)+2^3");
             w.findChild<QPushButton*>("calculateButton")->click();
-            if (view == "scientific") w.findChild<QPushButton*>("functionsModeButton")->click();
-            if (view == "history") w.findChild<QPushButton*>("historyButton")->click();
+            if (view.startsWith("scientific")) w.findChild<QPushButton*>("functionsModeButton")->click();
+            if (view == "history" || view == "scientific-history") w.findChild<QPushButton*>("historyButton")->click();
             if (view == "error") { input->setText("1/0"); w.findChild<QPushButton*>("calculateButton")->click(); }
             if (view == "appearance") {
                 QTimer::singleShot(0, [&]() {
