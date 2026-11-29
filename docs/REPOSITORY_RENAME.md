@@ -1,19 +1,15 @@
-# Repository rename preparation
+# Repository rename record
 
-The current remote remains `Franek2009/Calculator`. GitHub's authenticated API
-returned 404 for `Franek2009/OpenCalculator` on 2026-11-28; this is not a name
-reservation and a private repository may be invisible. Check availability again
-in the account before renaming.
+The repository was renamed from `Franek2009/Calculator` to
+[Franek2009/OpenCalculator](https://github.com/Franek2009/OpenCalculator).
+The local `origin` was updated. The old repository and v1.0.0 release URLs
+returned HTTP 301 to their new locations, and Git access through both URLs
+resolved to the same HEAD and v1.0.0 tag during verification. The existing
+v1.0.0 release retained its three original assets and names.
 
-References that must be reviewed after an authorized rename:
-
-- `README.md`: historical v1.0.0 release link; keep it working and verify redirect.
-- `packaging/arch/PKGBUILD`: project URL.
-- `scripts/prepare-arch-source.sh`: generated release asset URL.
-- `packaging/windows/calculator.iss`: publisher URL.
-- GitHub remote `origin`, release links and external distribution manifests.
-- `.github/workflows/package.yml` uses `github.repository` dynamically.
-
-After authorization: rename on GitHub, verify historical tags/releases and
-redirects, update the remote and references in a separate change, and test
-source downloads and release staging. Keep stable desktop and installer IDs.
+Project URLs in the README, Arch recipe, generated release recipe and Windows
+installer now use the new repository name. The workflow derives its GitHub
+repository from `github.repository`. The stable application and installer IDs
+remain `io.github.Franek2009.OpenCalculator`. Update any external references,
+clones and future distribution manifests to the new URL. Redirects are not a
+substitute for updating owned references and may cease if the old name is reused.

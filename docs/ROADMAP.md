@@ -15,7 +15,8 @@
   release tag before release authorization.
 - [ ] M5.5: confirm rebranding checks, desktop/menu icons and Windows installer
   on real systems, and review attribution and versioned artifacts.
-- [ ] M5.6: review refreshed Qt Widgets interface and verify appearance/accessibility on Windows and Linux.
+- [x] M5.6: UI review accepted; user reports successful build, installation and launch on physical Arch Linux.
+  Windows desktop appearance and accessibility remain manual checks.
 - [ ] M6: approve release, create tag and publish after all manual checks.
 
 Light/dark/system and six palette choices are saved using QSettings; history remains session-only.
@@ -72,11 +73,7 @@ as separate release assets and notices. Installer binaries are not signed.
 
 ## Repository rename plan
 
-The GitHub repository remains `Franek2009/Calculator`. In a separately authorized
-change: check target name availability and dependencies, rename in GitHub, verify
-redirects and historical v1.0.0 release links, update remote URLs, documentation,
-PKGBUILD source URL, CI/release tooling, badges and any distribution manifests,
-then test clone, archive downloads and releases. Keep stable application and
-installer IDs `io.github.Franek2009.OpenCalculator`; a repository rename alone
-does not require changing them. Coordinate any third-party references and do not
-rename before verifying redirects and maintenance access.
+The repository was renamed to `Franek2009/OpenCalculator`. The application and
+installer ID `io.github.Franek2009.OpenCalculator` remains unchanged. Historical
+v1.0.0 and old URLs redirect; see `REPOSITORY_RENAME.md`. External references
+and future distribution manifests should use the new URL.

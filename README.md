@@ -61,7 +61,7 @@ with a multi-configuration Windows generator. Test UI uses Qt offscreen.
 ## Installation and releases
 
 The v1.1.0 packaging is being prepared; do not assume an installer or package
-is published until the release exists. Historical [Calculator v1.0.0](https://github.com/Franek2009/Calculator/releases/tag/v1.0.0)
+is published until the release exists. Historical [Calculator v1.0.0](https://github.com/Franek2009/OpenCalculator/releases/tag/v1.0.0)
 remains available under its original name and layout.
 
 ### Linux
